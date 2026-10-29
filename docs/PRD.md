@@ -1,42 +1,57 @@
-# PRD: Modern Pixel-Glass Harmony, AI Multi-Day Recapper, Speed-Log, & Text Reduction
+# PRD: Redesign Antarmuka Modern, Ringan, Cepat & Zero Emoticon
 
 ## 1. Tujuan (Objectives)
-1. **Reduksi Teks Ekstrem (Glanceable UI):** Memangkas seluruh teks panjang dan penjelasan bertele-tele di seluruh halaman (`/`, `/daily-log`, `/ai-report`, `/notes`, `/attendance`), menggantikannya dengan visual pixel chips, counter kotak, dan micro-copy 1-baris.
-2. **AI Multi-Day Recapper (`/ai-report`):** Menambahkan kemampuan perangkuman AI untuk rentang waktu: **Single Day**, **7 Hari Terakhir (Mingguan)**, dan **Periode Cutoff Tanggal 20 (Bulanan)** dalam 1-klik.
-3. **Quick Floating Speed-Log (Global):** Menghadirkan tombol mini melayang `[+ SPEED LOG]` dan modal kilat untuk mencatat aktivitas harian seketika dari halaman mana pun tanpa navigasi rute.
-4. **Harmonisasi Modern Pixel-Glass di `/notes` & `/ai-report`:** Menerapkan `.glass-panel`, border hairline kaca, dan aksen pixel tags tanpa garis tebal pada modul Notes dan AI Studio.
+1. **Modern & Clean Aesthetic:** Mengganti total visual neo-brutalism (border tebal 3px, hard black offset shadow, aksen neon lime/violet) menjadi antarmuka modern, bersih, profesional, berbasis palet Slate, kartu putih, hairline border subtle (`border-slate-200`), dan soft shadow (`shadow-xs` / `shadow-sm`).
+2. **Zero Emoticon / Emoji:** Menghapus seluruh karakter emoticon/emoji di seluruh antarmuka dan menggantinya dengan ikon SVG Lucide yang konsisten, tajam, dan elegan.
+3. **Performa & UX Cepat:**
+   - Menghilangkan gimmick visual berat: animasi ticker marquee, animasi karakter berjalan (`WalkingCompanions`), dan popup suara sirine `SarcasticEmergencyAlert`.
+   - Mengoptimalkan interaktivitas agar setiap input, tombol, dan transisi terasa instan tanpa delay animasi atau efek tilt/translate kasar.
+4. **Kejelasan Informasi (High Visual Clarity):**
+   - Mengganti teks `uppercase font-black` yang padat menjadi tipografi terstruktur dengan bobot proporsional.
+   - Status badge informatif dengan warna fungsional yang mudah dipindai mata (Emerald, Amber, Rose, Slate).
 
-## 2. Spesifikasi Fitur (Scope)
+---
 
-### A. Quick Floating Speed-Log (`src/components/SpeedLogModal.js`)
-- **Trigger:** Tombol melayang kaca di kanan bawah (`fixed bottom-20 right-5 z-30`):
-  Tampilan pixel badge: `[⚡ SPEED LOG]`.
-- **Modal Dialog:**
-  - Glassmorphic popup (`bg-white/95 backdrop-blur-xl border border-white/80 rounded-3xl p-5`).
-  - Shortcut preset chips 1-klik:
-    `[⚡ STANDUP]`, `[💻 DEV]`, `[🐞 BUGFIX]`, `[🤝 MEETING]`, `[🧪 TESTING]`.
-  - Input ringkas judul aktivitas (tekan Enter langsung submit ke daily log hari ini).
-  - Feedback toast instan.
+## 2. Cakupan Perubahan (Scope)
 
-### B. AI Multi-Day Recapper (`src/app/ai-report/page.js`)
-- **Range Mode Selector:**
-  - `[HARI TERTENTU]`
-  - `[7 HARI (PEKAN INI)]`
-  - `[PERIODE GAJIAN (TGL 21 - 20)]`
-- **Output:** AI merangkum seluruh aktivitas dalam rentang terpilih menjadi poin formal siap serah (kegiatan gabungan, refleksi kumulatif, kendala utama) dengan tombol copy 1-klik.
+### A. Fondasi Desain (`src/app/globals.css`)
+- Hapus rule global `* { border-color: #000000; }`.
+- Ganti token tema: hilangkan warna neon lime `#a3e635`, gunakan Indigo/Blue modern (`#4f46e5` / `#3b82f6`) dan Slate neutral.
+- Refaktor utility classes:
+  - `.brutal-card`, `.glass-panel`, `.bento-card` -> Menjadi card modern: `background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);`
+  - `.brutal-btn` -> Menjadi button modern: `border: 1px solid transparent; border-radius: 8px; font-weight: 500; font-size: 0.875rem; transition: all 0.15s ease;`
+  - `.brutal-input` -> Menjadi input modern: `border: 1px solid #cbd5e1; border-radius: 8px;`
+  - `.pixel-badge`, `.brutal-badge` -> Menjadi modern badge: `border-radius: 6px; font-size: 0.75rem; font-weight: 500; border: 1px solid #e2e8f0;`
+- Hapus keyframe animasi: `brutalMarquee`, `brutalWiggle`, `walkBob`.
+- Ganti gaya scrollbar tebal hitam/ungu menjadi scrollbar ramping halus (`width: 6px; background: transparent; thumb: #cbd5e1;`).
 
-### C. Penyelarasan Modern Pixel-Glass di `/notes` (`src/app/notes/page.js` & komponen)
-- Filter kategori menggunakan pixel tags: `[ALL]`, `[KEYWORD]`, `[MEETING]`, `[SNIPPET]`.
-- Kartu catatan menggunakan `.glass-panel` tanpa garis tebal.
-- Tampilan visual-first dengan ikon tipe dokumen.
+### B. Layout & Navigasi (`src/app/layout.js`, `src/components/Navbar.js`, `src/components/BottomNav.js`)
+- `layout.js`: Hapus dot-grid kasar, hapus banner marquee berjalan, hapus `<WalkingCompanions />`, rapikan metadata title ("WorkTrack - Monitoring & Evaluasi Kerja"). Ubah styling Toast ke modern dark/light card.
+- `Navbar.js`: Ubah border bawah menjadi hairline `border-b border-slate-200`, latar `bg-white/80 backdrop-blur-md`, nav links modern dengan active state berlatar halus, hapus tombol roasting `[TEST.ROAST]`, ganti live badge jadi indikator status minimalis.
+- `BottomNav.js`: Tampilan navigasi mobile modern yang bersih dengan border halus.
 
-### D. Eliminasi Text Bloat di Seluruh Halaman
-- Pangkas sub-judul paragraf di `/daily-log`, `/attendance`, `/ai-report`, `/notes`, dan `/`.
-- Ganti dengan tag pixel ringkas (`[SYS.WORKSPACE]`, `[DAILY.LOG]`, `[AI.STUDIO]`, `[KNOWLEDGE.VAULT]`).
+### C. Pembersihan Emoticon & Modernisasi SpeedLog (`src/components/SpeedLogModal.js`)
+- Hapus semua emoji (`⚡`, `💻`, `🐞`, `🛠️`, `🖥️`, `🤝`, `🧪`).
+- Ganti chip preset menggunakan ikon Lucide: `Zap`, `Code`, `Bug`, `Wrench`, `Monitor`, `Users`, `CheckCircle2`.
+- Modal styling modern: modal bersih, border halus, tombol aksi kontras tanpa hard shadow.
+
+### D. Modernisasi Dashboard (`src/components/dashboard/*`)
+- `BentoGreeting.js`: Banner selamat datang modern, ringkas, tipografi bersih.
+- `BentoTelemetry.js`: Kartu metrik 4-kolom yang rapi, angka terbaca jelas, label terstruktur.
+- `RecentLogsWidget.js`: Daftar jurnal terbaru dengan layout kartu bersih dan tanggal jelas.
+- `ActiveTasksWidget.js`: Daftar task dengan checkbox modern, status badge jelas, tanpa hard border.
+- `QuickShortcuts.js`: Tombol aksi cepat modern.
+
+### E. Modernisasi Modul Form & List (`src/app/daily-log`, `src/app/tasks`, `src/app/attendance`, `src/app/notes`, `src/app/ai-report`)
+- Hapus sisa emoji seperti `⚡ WIP`, `✓ DONE`, dan emoji dalam toast.
+- Gunakan badge status jelas: "Dalam Proses", "Selesai", "Tertunda".
+- Input field, select box, dan textarea dengan fokus ring halus.
+
+---
 
 ## 3. Kriteria Penerimaan (Acceptance Criteria)
-1. Terdapat tombol Speed-Log global yang bisa mencatat aktivitas ke Supabase dari halaman mana pun.
-2. `/ai-report` mampu merangkum multi-hari (Mingguan & Periode Tgl 20).
-3. Halaman `/notes` dan `/ai-report` tampil seragam dengan gaya Modern Pixel-Glass.
-4. Tidak ada dinding teks penjelasan panjang di header halaman aplikasi.
-5. `npm run lint` dan `npm run build` sukses 100%.
+1. Seluruh hard border 2.5px-3px hitam dan hard shadow 4px hitam neo-brutalist hilang dari seluruh halaman.
+2. Tidak ada satu pun emoticon/emoji yang tampil di UI maupun toast.
+3. Banner marquee teks dan karakter walking companions tidak lagi muncul.
+4. Linter (`npm run lint`) dan build (`npm run build`) sukses tanpa error.
+5. UI tampil bersih, modern, responsif, dan terasa cepat saat berinteraksi.

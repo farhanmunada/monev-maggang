@@ -1,27 +1,57 @@
-# Arsitektur: Full-System Pixel-Glass Harmonization & Accessibility Polish
+# Arsitektur: Redesign Antarmuka Modern, Ringan, Cepat & Bebas Emoticon
 
 ## 1. Pemecahan File (File Impact Breakdown)
-1. `src/components/Navbar.js`: Layout 3-kolom seimbang. Brand di kiri, Nav menu presisi di tengah dengan whitespace lebar (`px-4 py-2 gap-2`), dan live indicator di kanan untuk simetri visual tanpa himpitan tepi.
-2. `src/components/SpeedLogModal.js`: Reposisi tombol floating ke `bottom-32 md:bottom-16 right-4` agar tersusun vertikal rapi DI ATAS tombol Mode Fokus (`WalkingCompanions.js`) tanpa tumpang tindih.
-3. `src/app/daily-log/page.js`: Rombak container utama dan sticky save bar ke `.glass-panel` & hairline borders.
-4. `src/components/daily-log/ActivityList.js`: Kartu aktivitas semi-transparan `bg-white/70 backdrop-blur-sm`, template chips pixel badges `[+ FITUR]`, dan reduksi text-bloat.
-5. `src/components/daily-log/ActivityForm.js`: Form input inline bergaya glassmorphic.
-6. `src/components/daily-log/ReflectionSection.js`: Refleksi & Kendala dibungkus `.glass-panel` dengan counter karakter mono-pixel.
-7. `src/components/daily-log/SundayShieldBanner.js`: Banner istirahat menggunakan glass panel beraksen sky.
-8. `src/app/attendance/page.js`: Kalender, kontrol bulan, dan kartu ringkasan menggunakan `.glass-panel` dan pixel badge status.
-9. `src/components/dashboard/QuickShortcuts.js`, `RecentLogsWidget.js`, `ActiveTasksWidget.js`: Kartu modular diselaraskan ke tile semi-transparan bergradasi halus.
 
-## 2. Rincian Teknis Implementasi
+1. `src/app/globals.css`:
+   - Hapus rule global `* { border-color: #000; }`.
+   - Normalisasi palette ke Slate netral (`--color-background: #f8fafc`, `--color-foreground: #0f172a`, aksen `--color-primary-600: #4f46e5`).
+   - Ubah utility `.brutal-card`, `.glass-panel`, `.bento-card` menjadi kartu modern (`bg-white border border-slate-200/80 rounded-xl shadow-xs`).
+   - Ubah `.brutal-btn` menjadi button modern (`bg-slate-900 text-white rounded-lg font-medium text-sm shadow-xs hover:bg-slate-800 transition-colors`).
+   - Ubah `.brutal-input` menjadi input field modern (`bg-white border border-slate-200 rounded-lg text-sm text-slate-900 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500`).
+   - Hapus keyframe animasi: `brutalMarquee`, `brutalWiggle`, `walkBob`.
+   - Scrollbar ramping halus modern (`width: 6px`, thumb `#cbd5e1`).
 
-### A. Centered & Accessible Navbar (`Navbar.js`)
-- Container: `flex items-center justify-between` dengan pembagian `flex-1` (kiri), `flex-2 justify-center` (tengah), dan `flex-1 justify-end` (kanan).
-- Item Link: Padding lebih lapang (`px-3.5 py-1.5` s/d `px-4 py-2`), font-medium, icon + text dengan kontras tinggi untuk aksesibilitas dan readability.
-- Kanan: Indikator pixel live `[LIVE.SYS]` dengan pulse dot hijau menjaga visual weight tetap seimbang.
+2. `src/app/layout.js`:
+   - Bersihkan background dot-grid kasar, ubah body ke `bg-slate-50 text-slate-900`.
+   - Hapus banner marquee running text (`WORKTRACK SYS.V2 // ...`).
+   - Hapus komponen `<WalkingCompanions />` (menghapus animasi loop berkelanjutan yang membebani CPU).
+   - Nonaktifkan/hapus `<SarcasticEmergencyAlert />` atau ganti toast halus tanpa suara sirine audio.
+   - Perbarui Toaster config: floating toast modern (`bg-slate-900 text-white border border-slate-800 rounded-xl shadow-lg`).
 
-### B. Vertical Stacking Tombol Floating
-- `WalkingCompanions.js` (Mode Fokus): Tetap di anchor bawah `bottom-20 md:bottom-4 right-4`.
-- `SpeedLogModal.js` (Speed Log): Diberi offset vertikal aman `bottom-32 md:bottom-16 right-4` sehingga mengapung tepat di atas tombol Mode Fokus tanpa menghalangi klik maupun animasi bubble.
+3. `src/components/Navbar.js`:
+   - Header modern: `bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-0`.
+   - Logo bersih tanpa shadow tebal, badge `v2.0` abu-abu halus.
+   - Nav links: `text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg px-3 py-1.5 text-sm font-medium`, active state `bg-slate-100 text-slate-900 font-semibold`.
+   - Hapus tombol `[TEST.ROAST]` dan siren trigger.
+   - Status live dot minimalis (`w-2 h-2 rounded-full bg-emerald-500`).
 
-### C. Standardisasi Komponen Halaman ke Modern Pixel-Glass
-- Hilangkan seluruh sisa `bg-white border-slate-200/90` yang tebal/kaku, ganti dengan `.glass-panel` (`bg-white/75 backdrop-blur-md border border-white/80 shadow-2xs`).
-- Teks bantuan panjang diganti dengan label ringkas berformat pixel mono (`[REFLEKSI]`, `[KENDALA]`, `[PRESET]`).
+4. `src/components/BottomNav.js`:
+   - Navigasi mobile bawah bergaya modern minimalis (`bg-white/95 backdrop-blur-md border-t border-slate-200`).
+
+5. `src/components/SpeedLogModal.js`:
+   - Hapus semua emoji (`⚡`, `💻`, `🐞`, `🛠️`, `🖥️`, `🤝`, `🧪`).
+   - Ganti preset chips menggunakan ikon Lucide (`Zap`, `Code`, `Bug`, `Wrench`, `Monitor`, `Users`, `CheckCircle2`).
+   - Tombol floating modern di kanan bawah (`bg-slate-900 text-white hover:bg-slate-800 shadow-md rounded-full px-4 py-2.5 text-sm font-medium`).
+   - Modal popup modern tanpa hard border 2.5px.
+
+6. `src/components/dashboard/*`:
+   - `BentoGreeting.js`: Banner selamat datang modern, ringkas, tipografi bersih tanpa warna neon.
+   - `BentoTelemetry.js`: Kartu metrik 4-kolom modern, teks kontras jelas, border hairline.
+   - `RecentLogsWidget.js`: Daftar log jurnal kartu bersih, pill status tanggal.
+   - `ActiveTasksWidget.js`: Task item modern, checkbox responsive, hapus emoticon.
+   - `QuickShortcuts.js`: Tombol shortcut modern dengan ikon Lucide.
+
+7. Modul Halaman (`src/app/daily-log`, `src/app/tasks`, `src/app/attendance`, `src/app/notes`, `src/app/ai-report`):
+   - Hapus teks emoji seperti `⚡ WIP`, `✓ DONE`, emoji pada toast (`⚡`, `🚨`).
+   - Ganti badge status menjadi teks murni: "Dalam Proses", "Selesai".
+   - Input dan card styling diselaraskan ke class modern.
+
+---
+
+## 2. Rencana Implementasi Bertahap
+
+- **Tahap 1:** Fondasi CSS (`src/app/globals.css`) dan Root Layout (`src/app/layout.js`).
+- **Tahap 2:** Navigasi (`src/components/Navbar.js` & `src/components/BottomNav.js`) dan Speed Log (`src/components/SpeedLogModal.js`).
+- **Tahap 3:** Dashboard components (`src/components/dashboard/*`).
+- **Tahap 4:** Pembersihan emoji dan styling form pada modul Daily Log, Tasks, Attendance, Notes, dan AI Report.
+- **Tahap 5:** Verifikasi linter & build (`npm run lint`, `npm run build`), pastikan zero error dan zero emoticon.

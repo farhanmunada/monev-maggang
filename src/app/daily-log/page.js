@@ -12,12 +12,18 @@ import SundayShieldBanner from "@/components/daily-log/SundayShieldBanner";
 import ActivityList from "@/components/daily-log/ActivityList";
 import ActivityForm from "@/components/daily-log/ActivityForm";
 import ReflectionSection from "@/components/daily-log/ReflectionSection";
+import AttendanceCalendarView from "@/components/daily-log/AttendanceCalendarView";
+import AIReportModal from "@/components/daily-log/AIReportModal";
 
 function DailyLogContent() {
   const searchParams = useSearchParams();
   const initialDate = searchParams?.get("date") || formatYMD();
+  const initialView = searchParams?.get("view") === "calendar" ? "calendar" : "editor";
+  const initialReportAction = searchParams?.get("action") === "report";
 
   const [selectedDate, setSelectedDate] = useState(initialDate);
+  const [activeView, setActiveView] = useState(initialView);
+  const [isReportModalOpen, setIsReportModalOpen] = useState(initialReportAction);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [isSubmittingActivity, setIsSubmittingActivity] = useState(false);
@@ -445,7 +451,7 @@ function DailyLogContent() {
       setIsDraftModalOpen(false);
       setDraftPreview(null);
       setLastSavedAt(getCurrentTimeStr());
-      toast.success(`⚡ ${newlyInserted.length} Kegiatan draft berhasil ditambahkan ke jurnal!`);
+      toast.success(`${newlyInserted.length} Kegiatan draft berhasil ditambahkan ke jurnal!`);
     } catch (err) {
       console.error("Gagal menerapkan draft:", err);
       toast.error("Gagal menerapkan draft: " + err.message);
@@ -457,9 +463,15 @@ function DailyLogContent() {
   const handleSaveAll = async () => {
     try {
       setIsSaving(true);
+      // Zero-click attendance: auto "Hadir" unless explicitly marked as Izin/Sakit
+      const resolvedAttendance =
+        logData.attendance === "Izin" || logData.attendance === "Sakit"
+          ? logData.attendance
+          : "Hadir";
+
       const logPayload = {
         date: selectedDate,
-        attendance: logData.attendance,
+        attendance: resolvedAttendance,
         learning: logData.learning,
         obstacle: logData.obstacle,
       };
@@ -531,33 +543,48 @@ function DailyLogContent() {
         onPrevDay={handlePrevDay}
         onNextDay={handleNextDay}
         onToday={handleToday}
-        onDateChange={(newDate) => setSelectedDate(newDate)}
+        onDateChange={(newDate) => {
+          setSelectedDate(newDate);
+          setActiveView("editor");
+        }}
+        activeView={activeView}
+        onViewChange={setActiveView}
+        onOpenReportModal={() => setIsReportModalOpen(true)}
       />
 
-      {isSunday && <SundayShieldBanner />}
+      {activeView === "calendar" ? (
+        <AttendanceCalendarView
+          onSwitchToEditor={(dateStr) => {
+            setSelectedDate(dateStr);
+            setActiveView("editor");
+          }}
+        />
+      ) : (
+        <>
+          {isSunday && <SundayShieldBanner />}
 
       {/* Notice jika berstatus Izin / Sakit */}
       {(logData.attendance === "Izin" || logData.attendance === "Sakit") && (
-        <div className="brutal-card bg-white p-4 md:p-5 border-2 border-black flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-brutal-pop">
+        <div className="bg-white p-4 md:p-5 rounded-xl border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xs">
           <div className="flex items-start gap-3">
-            <div className={`w-9 h-9 rounded-xl border-2 border-black flex items-center justify-center shrink-0 ${
-              logData.attendance === "Izin" ? "bg-[#8b5cf6] text-white" : "bg-white text-black"
+            <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border ${
+              logData.attendance === "Izin" ? "bg-indigo-50 border-indigo-200 text-indigo-600" : "bg-blue-50 border-blue-200 text-blue-600"
             }`}>
-              <AlertCircle className="w-5 h-5 stroke-[2.5]" />
+              <AlertCircle className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <span className={`pixel-badge ${
-                  logData.attendance === "Izin" ? "bg-[#8b5cf6] text-white" : "bg-white text-black"
+                <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border ${
+                  logData.attendance === "Izin" ? "bg-indigo-50 text-indigo-700 border-indigo-200" : "bg-blue-50 text-blue-700 border-blue-200"
                 }`}>
-                  STATUS: {logData.attendance.toUpperCase()}
+                  Status: {logData.attendance}
                 </span>
-                <span className="text-[11px] font-mono text-slate-700 font-bold">Tercatat di Presensi</span>
+                <span className="text-xs text-slate-500 font-medium">Tercatat di Presensi</span>
               </div>
-              <p className="text-xs font-bold text-black leading-relaxed">
+              <p className="text-xs font-medium text-slate-900 leading-relaxed">
                 Alasan: &ldquo;{logData.obstacle || "Tidak ada rincian alasan tertulis"}&rdquo;
               </p>
-              <p className="text-[11px] text-slate-500 font-mono mt-0.5 font-bold">
+              <p className="text-[11px] text-slate-400 mt-0.5">
                 *Pengisian rincian aktivitas kantor tidak diwajibkan saat berstatus izin/sakit.
               </p>
             </div>
@@ -567,7 +594,7 @@ function DailyLogContent() {
             type="button"
             onClick={handleSwitchToHadir}
             disabled={isSaving}
-            className="brutal-btn bg-[#a3e635] hover:bg-[#84cc16] text-black text-xs px-4 py-2 rounded-xl font-black shrink-0 cursor-pointer"
+            className="bg-slate-900 hover:bg-slate-800 text-white text-xs px-4 py-2 rounded-lg font-medium shrink-0 cursor-pointer transition-colors"
           >
             Ubah ke Hadir & Isi Log
           </button>
@@ -576,18 +603,20 @@ function DailyLogContent() {
 
       {/* Top AI Draft Generator Banner */}
       {logData.attendance === "Hadir" && (
-        <div className="brutal-card bg-white p-4 md:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-2 border-black">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#8b5cf6] text-white border-2 border-black flex items-center justify-center shadow-[2px_2px_0px_#000] shrink-0">
-              <Sparkles className="w-5 h-5 stroke-[2.5]" />
+        <div className="bg-white/95 p-5 md:p-6 rounded-3xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-indigo-100/90 shadow-xs hover:shadow-md transition-all">
+          <div className="flex items-center gap-3.5">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-100 to-violet-100 text-indigo-700 border border-indigo-200/80 flex items-center justify-center shrink-0 shadow-2xs">
+              <Sparkles className="w-5 h-5 text-indigo-600" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-xs font-black uppercase text-black font-mono">Pabrik Log Harian AI</span>
-                <span className="pixel-badge bg-[#a3e635] text-black font-black text-[9px]">OTOMATIS</span>
+                <span className="text-sm font-bold text-slate-900">Pabrik Log Harian AI</span>
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
+                  Otomatis
+                </span>
               </div>
-              <p className="text-[11px] font-mono font-bold text-slate-600 mt-0.5">
-                Generate blok aktivitas jam kerja ({isSaturday ? "Sabtu: 07:00 - 12:00" : "Senin-Jum: 07:00 - 14:00"}), refleksi, dan kendala dalam 1 klik
+              <p className="text-xs text-slate-500 mt-1">
+                Generate draft aktivitas kerja ({isSaturday ? "Sabtu: 07:00 - 12:00" : "Senin-Jumat: 07:00 - 14:00"}), refleksi, dan kendala otomatis dalam 1 klik
               </p>
             </div>
           </div>
@@ -595,16 +624,16 @@ function DailyLogContent() {
           <button
             type="button"
             onClick={() => setIsDraftModalOpen(true)}
-            className="brutal-btn bg-[#8b5cf6] hover:bg-[#7c3aed] text-white text-xs px-5 py-2.5 rounded-xl font-black flex items-center justify-center gap-2 shadow-[3px_3px_0px_#000] cursor-pointer active:translate-x-0.5 active:translate-y-0.5 shrink-0"
+            className="bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white text-xs px-5 py-2.5 rounded-full font-bold flex items-center justify-center gap-2 shadow-sm shadow-indigo-500/20 hover:shadow-indigo-500/30 cursor-pointer transition-all active:scale-95 shrink-0"
           >
-            <Wand2 className="w-4 h-4 stroke-[2.5]" />
+            <Wand2 className="w-4 h-4" />
             <span>Generate Draft Seharian</span>
           </button>
         </div>
       )}
 
       {/* Activities Timeline & Form */}
-      <section className="glass-panel rounded-3xl p-5 md:p-6">
+      <section className="bg-white/95 border border-indigo-100/90 rounded-3xl p-6 sm:p-7 md:p-8 shadow-xs hover:shadow-md transition-all">
         <ActivityList
           activities={activities}
           editingActivityId={editingActivityId}
@@ -652,15 +681,15 @@ function DailyLogContent() {
         />
       </div>
 
-      {/* Floating / Sticky Save Bar with Distinct Top Margin & Safe Bottom Nav Offset */}
-      <div className="sticky bottom-20 md:bottom-6 z-30 mt-8 mb-4 flex items-center justify-between brutal-card bg-white p-3.5 md:p-4 rounded-2xl shadow-[5px_5px_0px_#000]">
-        <div className="text-xs text-black font-mono font-bold hidden sm:flex items-center gap-2">
+      {/* Floating / Sticky Save Bar */}
+      <div className="sticky bottom-20 md:bottom-6 z-30 mt-8 mb-4 flex items-center justify-between bg-white/95 backdrop-blur-xl border border-indigo-100/90 p-4 sm:p-5 rounded-3xl shadow-lg shadow-indigo-500/5">
+        <div className="text-xs text-slate-600 font-medium hidden sm:flex items-center gap-2">
           {lastSavedAt ? (
-            <span className="flex items-center gap-1.5 text-black bg-[#a3e635] px-2.5 py-1 rounded border border-black shadow-[1.5px_1.5px_0px_#000]">
-              <Check className="w-4 h-4 stroke-[3]" /> Tersimpan hari ini pukul {lastSavedAt} WIB
+            <span className="flex items-center gap-2 text-emerald-700 bg-emerald-50 px-3.5 py-1.5 rounded-full border border-emerald-200/80 font-bold shadow-2xs">
+              <Check className="w-4 h-4 text-emerald-600" /> Tersimpan hari ini pukul {lastSavedAt} WIB
             </span>
           ) : (
-            <span className="text-black font-mono text-[11px] font-black">[STATUS: SIAP SIMPAN KE DATABASE]</span>
+            <span className="text-slate-500 text-xs font-semibold">Status: Siap simpan ke database</span>
           )}
         </div>
 
@@ -668,33 +697,42 @@ function DailyLogContent() {
           type="button"
           onClick={handleSaveAll}
           disabled={isSaving}
-          className="brutal-btn bg-[#a3e635] hover:bg-[#8ee01a] text-black w-full sm:w-auto px-7 py-3 rounded-xl font-black uppercase text-xs shadow-[4px_4px_0px_#000] flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer ml-auto"
+          className="bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white w-full sm:w-auto px-7 py-3 rounded-full font-bold text-xs shadow-md shadow-indigo-500/25 flex items-center justify-center gap-2.5 disabled:opacity-60 cursor-pointer ml-auto transition-all active:scale-95"
         >
           {isSaving ? (
             <>
-              <Loader2 className="w-4 h-4 animate-spin stroke-[2.5]" />
+              <Loader2 className="w-4 h-4 animate-spin" />
               <span>Menyimpan ke Database...</span>
             </>
           ) : (
             <>
-              <Save className="w-4 h-4 stroke-[2.5]" />
+              <Save className="w-4 h-4" />
               <span>Simpan Jurnal ({selectedDate})</span>
             </>
           )}
         </button>
       </div>
+        </>
+      )}
+
+      {/* AI Report Modal */}
+      <AIReportModal
+        isOpen={isReportModalOpen}
+        onClose={() => setIsReportModalOpen(false)}
+        defaultDate={selectedDate}
+      />
 
       {/* Modal Pabrik Log AI */}
       {isDraftModalOpen && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-150">
-          <div className="bg-white w-full max-w-xl rounded-2xl shadow-[8px_8px_0px_0px_#000] flex flex-col overflow-hidden border-[3px] border-black animate-brutal-pop max-h-[90vh]">
+        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-150">
+          <div className="bg-white w-full max-w-xl rounded-xl shadow-xl flex flex-col overflow-hidden border border-slate-200 animate-in zoom-in-95 duration-150 max-h-[90vh]">
             {/* Header */}
-            <div className="p-4 border-b-2 border-black flex items-center justify-between bg-[#8b5cf6] text-white shrink-0">
+            <div className="p-4 border-b border-slate-200 flex items-center justify-between shrink-0">
               <div className="flex items-center gap-2">
-                <span className="pixel-badge bg-black text-[#a3e635] border border-black shadow-[1.5px_1.5px_0px_#000]">
-                  {draftPreview ? "REVIEW.DRAFT" : "AUTO.DRAFT"}
+                <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200">
+                  {draftPreview ? "Review Draft" : "Draft AI"}
                 </span>
-                <h3 className="text-sm font-black uppercase text-white font-mono">
+                <h3 className="text-sm font-semibold text-slate-900">
                   {draftPreview ? "Tinjau Draft Sebelum Masuk Jurnal" : "Pabrik Draft Harian AI"}
                 </h3>
               </div>
@@ -704,9 +742,9 @@ function DailyLogContent() {
                   setIsDraftModalOpen(false);
                   setDraftPreview(null);
                 }}
-                className="text-white hover:bg-black p-1 rounded-lg border-2 border-black transition-colors cursor-pointer shadow-[2px_2px_0px_#000]"
+                className="text-slate-400 hover:text-slate-600 p-1 rounded-md transition-colors cursor-pointer"
               >
-                <X className="w-4 h-4 stroke-[3]" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
@@ -714,7 +752,7 @@ function DailyLogContent() {
             {!draftPreview ? (
               <form onSubmit={handleGenerateDraft} className="p-5 space-y-4 overflow-y-auto">
                 <div>
-                  <label className="block text-[11px] font-black uppercase text-black mb-1.5 font-mono">
+                  <label className="block text-xs font-medium text-slate-700 mb-1.5">
                     Posisi / Role Pekerjaan:
                   </label>
                   <input
@@ -722,13 +760,13 @@ function DailyLogContent() {
                     value={draftRole}
                     onChange={(e) => setDraftRole(e.target.value)}
                     placeholder="Contoh: Frontend Developer, Network Support..."
-                    className="w-full bg-white border-2 border-black rounded-lg px-3 py-2 text-xs font-bold shadow-[2px_2px_0px_#000] focus:outline-none focus:bg-[#faf5ff]"
+                    className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
                     required
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-black uppercase text-black mb-1.5 font-mono">
+                  <label className="block text-xs font-medium text-slate-700 mb-1.5">
                     Fokus Spesifik Hari Ini (Opsional):
                   </label>
                   <input
@@ -736,32 +774,32 @@ function DailyLogContent() {
                     value={draftTopic}
                     onChange={(e) => setDraftTopic(e.target.value)}
                     placeholder="Kosongkan jika ingin AI merancang aktivitas umum kantor"
-                    className="w-full bg-white border-2 border-black rounded-lg px-3 py-2 text-xs font-bold shadow-[2px_2px_0px_#000] focus:outline-none focus:bg-[#faf5ff]"
+                    className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
                   />
                 </div>
 
-                <div className="bg-[#a3e635] border-2 border-black p-3 rounded-xl text-[11px] font-mono text-black leading-snug shadow-[2px_2px_0px_#000]">
-                  <p className="font-black mb-1">
-                    [JAM KERJA: {isSaturday ? "SABTU 07:00 - 12:00" : "SENIN - JUMAT 07:00 - 14:00"}]:
+                <div className="bg-slate-50 border border-slate-200 p-3 rounded-lg text-xs text-slate-600 leading-snug">
+                  <p className="font-semibold text-slate-800 mb-1">
+                    Jam Kerja: {isSaturday ? "Sabtu 07:00 - 12:00" : "Senin - Jumat 07:00 - 14:00"}
                   </p>
-                  <p className="font-bold">
-                    Draft dirancang {isSaturday ? "3 blok kegiatan (07:00 - 12:00)" : "4 blok kegiatan (07:00 - 14:00)"} dan <u>ditinjau terlebih dahulu</u> sebelum <u>ditambahkan (+ Append)</u> ke daftar Anda.
+                  <p>
+                    Draft dirancang {isSaturday ? "3 blok kegiatan (07:00 - 12:00)" : "4 blok kegiatan (07:00 - 14:00)"} dan dapat ditinjau terlebih dahulu sebelum ditambahkan ke daftar Anda.
                   </p>
                 </div>
 
                 <button
                   type="submit"
                   disabled={isDraftingAI}
-                  className="w-full py-3 rounded-xl bg-[#a3e635] hover:bg-[#8ee01a] text-black font-black uppercase tracking-wider text-xs border-2 border-black shadow-[4px_4px_0px_0px_#000] active:translate-x-1 active:translate-y-1 active:shadow-none transition-all disabled:opacity-60 cursor-pointer flex items-center justify-center gap-2"
+                  className="w-full py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-xs shadow-xs transition-colors disabled:opacity-60 cursor-pointer flex items-center justify-center gap-2"
                 >
                   {isDraftingAI ? (
                     <>
-                      <Loader2 className="w-4 h-4 animate-spin stroke-[2.5]" />
+                      <Loader2 className="w-4 h-4 animate-spin" />
                       <span>AI Sedang Merancang Draft...</span>
                     </>
                   ) : (
                     <>
-                      <Sparkles className="w-4 h-4 stroke-[2.5]" />
+                      <Sparkles className="w-4 h-4" />
                       <span>Rancang Draft Kegiatan (Pratinjau)</span>
                     </>
                   )}
@@ -769,13 +807,13 @@ function DailyLogContent() {
               </form>
             ) : (
               <div className="p-5 space-y-4 overflow-y-auto">
-                <div className="bg-[#a3e635] text-black border-2 border-black p-3 rounded-xl text-xs font-mono font-bold shadow-[2px_2px_0px_#000]">
-                  [CATATAN]: Centang aktivitas yang ingin dimasukkan. Aktivitas terpilih akan DITAMBAHKAN ke jurnal Anda tanpa menghapus kegiatan yang sudah ada.
+                <div className="bg-indigo-50 text-indigo-800 border border-indigo-200 p-3 rounded-lg text-xs leading-relaxed">
+                  Centang aktivitas yang ingin dimasukkan. Aktivitas terpilih akan ditambahkan ke jurnal tanpa menghapus kegiatan yang sudah ada.
                 </div>
 
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-black uppercase font-mono text-black">
+                    <span className="text-xs font-semibold text-slate-800">
                       Pilih Kegiatan Draft ({draftPreview.selectedIndices.length}/{draftPreview.activities.length}):
                     </span>
                     <button
@@ -790,7 +828,7 @@ function DailyLogContent() {
                           }));
                         }
                       }}
-                      className="pixel-badge bg-white text-black border border-black text-[10px] cursor-pointer"
+                      className="text-xs font-medium text-indigo-600 hover:text-indigo-700 cursor-pointer"
                     >
                       {draftPreview.selectedIndices.length === draftPreview.activities.length
                         ? "Batal Semua"
@@ -812,10 +850,10 @@ function DailyLogContent() {
                                 : [...prev.selectedIndices, idx],
                             }));
                           }}
-                          className={`p-3 rounded-xl border-2 border-black cursor-pointer transition-all ${
+                          className={`p-3 rounded-lg border cursor-pointer transition-colors ${
                             isChecked
-                              ? "bg-white shadow-[3px_3px_0px_#000]"
-                              : "bg-slate-100 opacity-60 border-dashed"
+                              ? "bg-white border-slate-300 shadow-2xs"
+                              : "bg-slate-50 opacity-60 border-dashed border-slate-200"
                           }`}
                         >
                           <div className="flex items-center gap-2">
@@ -823,14 +861,14 @@ function DailyLogContent() {
                               type="checkbox"
                               checked={isChecked}
                               onChange={() => {}}
-                              className="w-4 h-4 accent-[#8b5cf6] cursor-pointer"
+                              className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 cursor-pointer"
                             />
-                            <span className="font-mono text-[10px] bg-[#8b5cf6] text-white border border-black px-1.5 py-0.5 rounded font-black">
+                            <span className="text-[11px] bg-slate-100 text-slate-700 border border-slate-200 px-1.5 py-0.5 rounded font-medium">
                               {act.time_range}
                             </span>
-                            <span className="font-black text-xs text-black">{act.title}</span>
+                            <span className="font-medium text-xs text-slate-900">{act.title}</span>
                           </div>
-                          <p className="text-[11px] font-mono text-slate-700 mt-1 pl-6 font-bold leading-relaxed">
+                          <p className="text-xs text-slate-600 mt-1 pl-6 leading-relaxed">
                             {act.description}
                           </p>
                         </div>
@@ -840,45 +878,45 @@ function DailyLogContent() {
                 </div>
 
                 {/* Refleksi & Kendala Options */}
-                <div className="space-y-2 pt-2 border-t-2 border-black">
-                  <label className="flex items-start gap-2.5 p-3 rounded-xl border-2 border-black bg-white cursor-pointer shadow-[2px_2px_0px_#000]">
+                <div className="space-y-2 pt-2 border-t border-slate-200">
+                  <label className="flex items-start gap-2.5 p-3 rounded-lg border border-slate-200 bg-white cursor-pointer shadow-2xs">
                     <input
                       type="checkbox"
                       checked={draftPreview.applyLearning}
                       onChange={(e) =>
                         setDraftPreview((prev) => ({ ...prev, applyLearning: e.target.checked }))
                       }
-                      className="w-4 h-4 accent-[#8b5cf6] mt-0.5 cursor-pointer"
+                      className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 mt-0.5 cursor-pointer"
                     />
                     <div className="text-xs">
-                      <span className="font-black font-mono text-black">
+                      <span className="font-semibold text-slate-900">
                         Terapkan Refleksi Pembelajaran AI
                       </span>
                       {logData.learning.trim() && (
-                        <span className="block text-[10px] text-amber-800 font-mono font-black mt-0.5">
+                        <span className="block text-[11px] text-amber-700 font-medium mt-0.5">
                           *Refleksi Anda saat ini akan ditimpa jika opsi ini dicentang.
                         </span>
                       )}
-                      <p className="text-[11px] font-mono text-slate-700 mt-1 italic font-bold">
+                      <p className="text-xs text-slate-600 mt-1 italic">
                         &ldquo;{draftPreview.learning}&rdquo;
                       </p>
                     </div>
                   </label>
 
-                  <label className="flex items-start gap-2.5 p-3 rounded-xl border-2 border-black bg-white cursor-pointer shadow-[2px_2px_0px_#000]">
+                  <label className="flex items-start gap-2.5 p-3 rounded-lg border border-slate-200 bg-white cursor-pointer shadow-2xs">
                     <input
                       type="checkbox"
                       checked={draftPreview.applyObstacle}
                       onChange={(e) =>
                         setDraftPreview((prev) => ({ ...prev, applyObstacle: e.target.checked }))
                       }
-                      className="w-4 h-4 accent-[#8b5cf6] mt-0.5 cursor-pointer"
+                      className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 mt-0.5 cursor-pointer"
                     />
                     <div className="text-xs">
-                      <span className="font-black font-mono text-black">
+                      <span className="font-semibold text-slate-900">
                         Terapkan Keterangan Kendala AI
                       </span>
-                      <p className="text-[11px] font-mono text-slate-700 mt-1 italic font-bold">
+                      <p className="text-xs text-slate-600 mt-1 italic">
                         &ldquo;{draftPreview.obstacle}&rdquo;
                       </p>
                     </div>
@@ -890,24 +928,24 @@ function DailyLogContent() {
                   <button
                     type="button"
                     onClick={() => setDraftPreview(null)}
-                    className="flex-1 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-black font-mono font-black uppercase text-xs border-2 border-black shadow-[2px_2px_0px_#000] cursor-pointer"
+                    className="flex-1 py-2 rounded-lg bg-white hover:bg-slate-50 text-slate-700 font-medium text-xs border border-slate-200 cursor-pointer transition-colors"
                   >
-                    ← Rancang Ulang
+                    Rancang Ulang
                   </button>
                   <button
                     type="button"
                     onClick={handleApplyDraft}
                     disabled={isApplyingDraft || draftPreview.selectedIndices.length === 0}
-                    className="flex-2 py-2.5 rounded-xl bg-[#a3e635] hover:bg-[#8ee01a] text-black font-mono font-black uppercase text-xs border-2 border-black shadow-[3px_3px_0px_#000] active:translate-x-0.5 active:translate-y-0.5 cursor-pointer disabled:opacity-60 flex items-center justify-center gap-1.5"
+                    className="flex-2 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs shadow-xs cursor-pointer disabled:opacity-60 flex items-center justify-center gap-1.5 transition-colors"
                   >
                     {isApplyingDraft ? (
                       <>
-                        <Loader2 className="w-4 h-4 animate-spin stroke-[2.5]" />
+                        <Loader2 className="w-4 h-4 animate-spin" />
                         <span>Menambahkan ke Jurnal...</span>
                       </>
                     ) : (
                       <>
-                        <Plus className="w-4 h-4 stroke-[3]" />
+                        <Plus className="w-4 h-4" />
                         <span>Tambahkan ({draftPreview.selectedIndices.length}) ke Jurnal</span>
                       </>
                     )}

@@ -1,83 +1,55 @@
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
-import WalkingCompanions from "@/components/WalkingCompanions";
 import SpeedLogModal from "@/components/SpeedLogModal";
-import SarcasticEmergencyAlert from "@/components/SarcasticEmergencyAlert";
 import { Toaster } from "react-hot-toast";
 
 export const metadata = {
-  title: "WorkTrack - Asisten Kerja Cerdas [BRUTAL.EDITION]",
-  description: "Aplikasi monitoring dan evaluasi aktivitas kerja harian dengan gaya Neo-Brutalist",
+  title: "WorkTrack - Workspace & Jurnal Magang",
+  description: "Platform jurnal kerja harian dan rekap evaluasi magang yang modern, playful, dan intuitif",
 };
 
 export default function RootLayout({ children }) {
   return (
     <html lang="id" suppressHydrationWarning>
       <body
-        className="bg-[#faf9f6] text-black font-sans antialiased pb-24 md:pb-16 selection:bg-[#a3e635] selection:text-black min-h-screen relative overflow-x-hidden"
+        className="bg-[#fafbfc] text-slate-800 font-sans antialiased pb-24 md:pb-16 min-h-screen relative selection:bg-indigo-100 selection:text-indigo-800"
         suppressHydrationWarning
       >
-        {/* Retro-Engineering Technical Dot-Grid Background */}
-        <div className="fixed inset-0 pointer-events-none -z-10 overflow-hidden select-none">
-          <div className="absolute inset-0 bg-[radial-gradient(#000000_1.5px,transparent_1.5px)] [background-size:22px_22px] opacity-10" />
-        </div>
-
-        {/* Neo-Brutalist Ticker Banner in Lime on Black */}
-        <div className="marquee-banner bg-black text-[#a3e635] border-b-[2.5px] border-black overflow-hidden py-1.5 select-none font-mono text-[11px] font-black tracking-wider uppercase flex items-center">
-          <div className="animate-marquee whitespace-nowrap flex items-center gap-8">
-            <span className="text-white">WORKTRACK SYS.V2</span>
-            <span className="text-[#8b5cf6]">{"//"}</span>
-            <span>HARDWARE MAINTENANCE & SOFTWARE DEV LOGS</span>
-            <span className="text-[#8b5cf6]">{"//"}</span>
-            <span className="text-white">ZERO DOWNTIME — TRACK EVERY GRIND</span>
-            <span className="text-[#8b5cf6]">{"//"}</span>
-            <span>VIOLET-LIME BRUTALIST PROTOCOL</span>
-            <span className="text-[#8b5cf6]">{"//"}</span>
-            <span className="text-white">WORKTRACK SYS.V2</span>
-            <span className="text-[#8b5cf6]">{"//"}</span>
-            <span>HARDWARE MAINTENANCE & SOFTWARE DEV LOGS</span>
-            <span className="text-[#8b5cf6]">{"//"}</span>
-            <span className="text-white">ZERO DOWNTIME — TRACK EVERY GRIND</span>
-            <span className="text-[#8b5cf6]">{"//"}</span>
-            <span>VIOLET-LIME BRUTALIST PROTOCOL</span>
-          </div>
+        {/* Soft Ambient Colorful Background Orbs */}
+        <div className="fixed inset-0 pointer-events-none -z-10 overflow-hidden">
+          <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[720px] h-[480px] bg-gradient-to-tr from-violet-200/35 via-indigo-200/25 to-pink-100/30 blur-3xl rounded-full" />
+          <div className="absolute top-1/3 -right-32 w-[480px] h-[480px] bg-gradient-to-br from-sky-200/25 via-emerald-100/20 to-transparent blur-3xl rounded-full" />
+          <div className="absolute bottom-10 -left-32 w-[520px] h-[520px] bg-gradient-to-tr from-amber-100/30 via-violet-100/20 to-transparent blur-3xl rounded-full" />
         </div>
 
         <Toaster
           position="top-center"
           toastOptions={{
-            duration: 3500,
+            duration: 3000,
             style: {
-              borderRadius: "10px",
-              background: "#ffffff",
-              color: "#000000",
-              fontSize: "12px",
-              fontWeight: 800,
-              fontFamily: "var(--font-mono)",
+              borderRadius: "14px",
+              background: "#1e293b",
+              color: "#ffffff",
+              fontSize: "13px",
+              fontWeight: 500,
               padding: "10px 18px",
-              boxShadow: "4px 4px 0px 0px #000000",
-              border: "2.5px solid #000000",
+              boxShadow: "0 10px 25px -3px rgba(15, 23, 42, 0.18)",
+              border: "1px solid rgba(255, 255, 255, 0.1)",
             },
           }}
         />
 
-        {/* Standard Sticky Topbar */}
+        {/* Playful Sticky Topbar */}
         <Navbar />
 
-        {/* Main Content Area */}
-        <main className="relative z-10 pt-4 md:pt-6 px-4 md:px-8 max-w-6xl mx-auto">
+        {/* Main Content Area with Generous Whitespace */}
+        <main className="relative z-10 pt-6 md:pt-8 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
           {children}
         </main>
 
-        {/* Ambient Walking Companions at bottom */}
-        <WalkingCompanions />
-
         {/* Global Floating Speed Log Modal */}
         <SpeedLogModal />
-
-        {/* Global Sarcastic Emergency Alert System */}
-        <SarcasticEmergencyAlert />
 
         {/* Bottom Floating Navigation for Mobile */}
         <BottomNav />

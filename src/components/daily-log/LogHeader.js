@@ -9,6 +9,9 @@ import {
   Clock,
   X,
   CalendarDays,
+  Sparkles,
+  FileText,
+  CalendarCheck2,
 } from "lucide-react";
 import { formatYMD } from "@/lib/date";
 
@@ -39,10 +42,13 @@ export default function LogHeader({
   onNextDay,
   onToday,
   onDateChange,
+  activeView = "editor",
+  onViewChange,
+  onOpenReportModal,
 }) {
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
 
-  // Month and Year state for the custom brutal picker
+  // Month and Year state for the custom picker
   const [pickerDate, setPickerDate] = useState(() => {
     return selectedDate ? new Date(selectedDate) : new Date();
   });
@@ -86,160 +92,208 @@ export default function LogHeader({
 
   return (
     <>
-      <div className="brutal-card bg-white p-4 md:p-5 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div>
-          {/* Top Badges */}
-          <div className="flex items-center gap-2 mb-2 flex-wrap">
-            <span className="pixel-badge bg-[#8b5cf6] text-white flex items-center gap-1">
-              <Calendar className="w-3.5 h-3.5 stroke-[2.5]" />
-              [{isSunday ? "OFF.SUN" : "DAILY.LOG"}]
-            </span>
+      <div className="bg-white/95 border border-indigo-100/90 rounded-3xl p-6 sm:p-7 md:p-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-5 shadow-xs hover:shadow-md transition-all">
+        <div className="space-y-2.5">
+          {/* Top Badges & View Switcher */}
+          <div className="flex items-center gap-2 flex-wrap">
+            {/* View Switcher Pills */}
+            <div className="flex items-center bg-slate-100/90 p-1 rounded-full border border-slate-200/80 mr-1.5 shadow-2xs">
+              <button
+                type="button"
+                onClick={() => onViewChange && onViewChange("editor")}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                  activeView === "editor"
+                    ? "bg-white text-indigo-600 shadow-xs font-bold"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                <FileText className="w-3.5 h-3.5" />
+                <span>Editor Jurnal</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onViewChange && onViewChange("calendar")}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                  activeView === "calendar"
+                    ? "bg-white text-indigo-600 shadow-xs font-bold"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                <CalendarCheck2 className="w-3.5 h-3.5" />
+                <span>Kalender Presensi</span>
+              </button>
+            </div>
 
-            {hasExistingLog ? (
-              <span className="pixel-badge bg-[#a3e635] text-black flex items-center gap-1">
-                <CheckCircle2 className="w-3.5 h-3.5 stroke-[2.5]" />
-                [SYNCED]
-              </span>
-            ) : (
-              <span className="pixel-badge bg-black text-white flex items-center gap-1">
-                <Clock className="w-3.5 h-3.5 stroke-[2.5]" />
-                [UNSAVED]
-              </span>
+            {activeView === "editor" && (
+              <>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50/70 text-indigo-700 border border-indigo-200/60 shadow-2xs">
+                  <Calendar className="w-3.5 h-3.5 text-indigo-500" />
+                  {isSunday ? "Libur Akhir Pekan" : "Jurnal Harian"}
+                </span>
+
+                {hasExistingLog ? (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80 shadow-2xs">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                    Tersimpan
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200/80 shadow-2xs">
+                    <Clock className="w-3.5 h-3.5 text-amber-600" />
+                    Belum Disimpan
+                  </span>
+                )}
+              </>
             )}
           </div>
 
           {/* Date Title with Quick Day Stepper & Custom Picker Trigger */}
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <h1 className="text-lg md:text-2xl font-black uppercase tracking-tight text-black font-mono">
-              {formattedDate}
-            </h1>
+          {activeView === "editor" ? (
+            <div className="flex items-center gap-3 flex-wrap pt-1">
+              <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">
+                {formattedDate}
+              </h1>
 
-            <div className="flex items-center bg-white rounded-lg p-0.5 border-2 border-black shadow-[2px_2px_0px_#000]">
-              <button
-                type="button"
-                onClick={onPrevDay}
-                className="p-1 hover:bg-[#a3e635] rounded text-black transition-colors cursor-pointer"
-                title="Hari sebelumnya"
-              >
-                <ChevronLeft className="w-4 h-4 stroke-[3]" />
-              </button>
-              {!isToday && (
+              <div className="flex items-center bg-slate-100/90 rounded-full p-1 border border-slate-200/80 shadow-2xs">
                 <button
                   type="button"
-                  onClick={onToday}
-                  className="px-2 py-0.5 font-mono text-[10px] font-black text-black bg-[#a3e635] hover:bg-[#84cc16] rounded transition-colors cursor-pointer"
+                  onClick={onPrevDay}
+                  className="p-1 hover:bg-white rounded-full text-slate-700 transition-colors cursor-pointer"
+                  title="Hari sebelumnya"
                 >
-                  [TODAY]
+                  <ChevronLeft className="w-4 h-4" />
                 </button>
-              )}
+                {!isToday && (
+                  <button
+                    type="button"
+                    onClick={onToday}
+                    className="px-2.5 py-0.5 text-xs font-bold text-indigo-700 bg-white hover:bg-indigo-50 rounded-full transition-colors cursor-pointer shadow-2xs"
+                  >
+                    Hari Ini
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={onNextDay}
+                  className="p-1 hover:bg-white rounded-full text-slate-700 transition-colors cursor-pointer"
+                  title="Hari berikutnya"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Custom Date Picker Popover Button */}
               <button
                 type="button"
-                onClick={onNextDay}
-                className="p-1 hover:bg-[#a3e635] rounded text-black transition-colors cursor-pointer"
-                title="Hari berikutnya"
+                onClick={() => {
+                  setPickerDate(new Date(selectedDate));
+                  setIsDatePickerOpen(true);
+                }}
+                className="inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-semibold bg-white hover:bg-indigo-50/60 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-200 rounded-full shadow-2xs cursor-pointer transition-all"
+                title="Pilih tanggal dari kalender"
               >
-                <ChevronRight className="w-4 h-4 stroke-[3]" />
+                <CalendarDays className="w-3.5 h-3.5 text-indigo-500" />
+                <span>Pilih Tanggal</span>
               </button>
             </div>
-
-            {/* Custom Brutal Date Picker Popover Button */}
-            <button
-              type="button"
-              onClick={() => {
-                setPickerDate(new Date(selectedDate));
-                setIsDatePickerOpen(true);
-              }}
-              className="pixel-badge bg-white hover:bg-[#8b5cf6] hover:text-white text-black border-2 border-black shadow-[2px_2px_0px_#000] cursor-pointer transition-all active:translate-x-0.5 active:translate-y-0.5 active:shadow-none font-mono font-black"
-              title="Pilih tanggal dari kalender"
-            >
-              <CalendarDays className="w-3.5 h-3.5 stroke-[2.5]" />
-              <span>[PILIH TGL]</span>
-            </button>
-          </div>
+          ) : (
+            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">
+              Rekap Presensi & Kehadiran
+            </h1>
+          )}
         </div>
 
-        {/* Presence Status Display */}
-        <div className="w-full md:w-auto flex flex-col md:items-end gap-1.5">
-          <div className="text-[10px] font-mono font-black text-black uppercase tracking-wider">
-            [STATUS PRESENSI]
-          </div>
-          <div className="flex items-center gap-2 flex-wrap">
-            {attendance === "Izin" ? (
-              <span className="px-3.5 py-1.5 rounded-xl bg-[#8b5cf6] text-white font-mono text-xs font-black border-2 border-black shadow-[2px_2px_0px_#000]">
-                IZIN RESMI (VIA PRESENSI)
-              </span>
-            ) : attendance === "Sakit" ? (
-              <span className="px-3.5 py-1.5 rounded-xl bg-white text-black font-mono text-xs font-black border-2 border-black shadow-[2px_2px_0px_#000]">
-                SAKIT (VIA PRESENSI)
-              </span>
-            ) : (
-              <span className="px-3.5 py-1.5 rounded-xl bg-[#a3e635] text-black font-mono text-xs font-black border-2 border-black shadow-[2px_2px_0px_#000]">
-                HADIR // KERJA AKTIF
-              </span>
-            )}
-          </div>
+        {/* Action Controls & Presence Status */}
+        <div className="w-full md:w-auto flex flex-row md:flex-col items-center md:items-end justify-between md:justify-center gap-3">
+          <button
+            type="button"
+            onClick={onOpenReportModal}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white shadow-sm shadow-indigo-500/25 hover:shadow-indigo-500/35 transition-all cursor-pointer active:scale-95"
+            title="Formulasi narasi laporan formal dengan AI"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Buat Laporan AI</span>
+          </button>
+
+          {activeView === "editor" && (
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-medium text-slate-500">Status Kehadiran:</span>
+              {attendance === "Izin" ? (
+                <span className="px-3 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200/80 text-xs font-bold shadow-2xs">
+                  Izin Resmi
+                </span>
+              ) : attendance === "Sakit" ? (
+                <span className="px-3 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200/80 text-xs font-bold shadow-2xs">
+                  Sakit
+                </span>
+              ) : (
+                <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-xs font-bold shadow-2xs">
+                  Hadir
+                </span>
+              )}
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Custom Neo-Brutalist Date Picker Modal (No ugly browser picker) */}
+      {/* Playful Date Picker Modal */}
       {isDatePickerOpen && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-150">
-          <div className="bg-white w-full max-w-sm rounded-2xl shadow-[8px_8px_0px_0px_#000] border-[3px] border-black animate-brutal-pop overflow-hidden">
+        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-in fade-in duration-150">
+          <div className="bg-white w-full max-w-sm rounded-3xl shadow-2xl border border-indigo-100 overflow-hidden animate-in zoom-in-95 duration-150">
             {/* Header */}
-            <div className="p-4 border-b-2 border-black bg-[#8b5cf6] text-white flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <CalendarDays className="w-4 h-4 stroke-[3] text-[#a3e635]" />
-                <h3 className="text-xs font-black uppercase tracking-wider">
+            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-indigo-50/50 to-violet-50/50">
+              <div className="flex items-center gap-2.5">
+                <CalendarDays className="w-4 h-4 text-indigo-600" />
+                <h3 className="text-sm font-bold text-slate-900">
                   Pilih Tanggal Jurnal
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setIsDatePickerOpen(false)}
-                className="text-white hover:bg-black p-1 rounded-lg border-2 border-black cursor-pointer shadow-[2px_2px_0px_#000] active:translate-x-0.5 active:translate-y-0.5"
+                className="text-slate-400 hover:text-slate-700 p-1.5 rounded-full hover:bg-white transition-colors cursor-pointer"
               >
-                <X className="w-4 h-4 stroke-[3]" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Month & Year Navigation */}
-            <div className="p-4">
-              <div className="flex items-center justify-between mb-3 bg-white border-2 border-black rounded-xl p-1.5 shadow-[2px_2px_0px_#000]">
+            <div className="p-5">
+              <div className="flex items-center justify-between mb-3.5 bg-slate-100/80 rounded-2xl p-2 border border-slate-200/60">
                 <button
                   type="button"
                   onClick={handlePrevPickerMonth}
-                  className="p-1 rounded hover:bg-[#a3e635] text-black cursor-pointer border border-transparent hover:border-black"
+                  className="p-1 rounded-xl hover:bg-white text-slate-700 cursor-pointer transition-colors"
                 >
-                  <ChevronLeft className="w-4 h-4 stroke-[3]" />
+                  <ChevronLeft className="w-4 h-4" />
                 </button>
-                <span className="font-mono font-black text-xs uppercase text-black">
+                <span className="font-bold text-xs text-slate-900">
                   {MONTH_NAMES[pickerMonth]} {pickerYear}
                 </span>
                 <button
                   type="button"
                   onClick={handleNextPickerMonth}
-                  className="p-1 rounded hover:bg-[#a3e635] text-black cursor-pointer border border-transparent hover:border-black"
+                  className="p-1 rounded-xl hover:bg-white text-slate-700 cursor-pointer transition-colors"
                 >
-                  <ChevronRight className="w-4 h-4 stroke-[3]" />
+                  <ChevronRight className="w-4 h-4" />
                 </button>
               </div>
 
               {/* Day Name Headers */}
-              <div className="grid grid-cols-7 gap-1 text-center font-mono font-black text-[10px] text-black uppercase mb-1">
+              <div className="grid grid-cols-7 gap-1 text-center font-bold text-[11px] text-slate-400 mb-2">
                 <span>Sen</span>
                 <span>Sel</span>
                 <span>Rab</span>
                 <span>Kam</span>
                 <span>Jum</span>
                 <span>Sab</span>
-                <span className="text-[#8b5cf6]">Min</span>
+                <span className="text-rose-500">Min</span>
               </div>
 
               {/* Day Grid */}
-              <div className="grid grid-cols-7 gap-1.5">
+              <div className="grid grid-cols-7 gap-1">
                 {pickerCells.map((cell) => {
                   if (cell.isBlank) {
-                    return <div key={cell.key} className="h-8" />;
+                    return <div key={cell.key} className="h-9" />;
                   }
 
                   const isSelected = cell.dateStr === selectedDate;
@@ -253,12 +307,12 @@ export default function LogHeader({
                         onDateChange(cell.dateStr);
                         setIsDatePickerOpen(false);
                       }}
-                      className={`h-8 rounded-lg font-mono font-black text-xs flex items-center justify-center border-2 border-black transition-all cursor-pointer ${
+                      className={`h-9 rounded-xl text-xs font-semibold flex items-center justify-center transition-all cursor-pointer ${
                         isSelected
-                          ? "bg-[#a3e635] text-black shadow-[2px_2px_0px_#000] -translate-y-0.5"
+                          ? "bg-gradient-to-tr from-indigo-600 to-violet-600 text-white shadow-xs"
                           : isCurrentDay
-                          ? "bg-[#8b5cf6] text-white shadow-[1.5px_1.5px_0px_#000]"
-                          : "bg-white text-black hover:bg-[#f5f3ff] shadow-[1.5px_1.5px_0px_#000] hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+                          ? "bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold"
+                          : "text-slate-700 hover:bg-slate-100"
                       }`}
                     >
                       {cell.day}
@@ -268,22 +322,22 @@ export default function LogHeader({
               </div>
 
               {/* Quick Actions Footer */}
-              <div className="mt-4 pt-3 border-t-2 border-black flex items-center justify-between">
+              <div className="mt-5 pt-3.5 border-t border-slate-100 flex items-center justify-between">
                 <button
                   type="button"
                   onClick={() => {
                     onDateChange(todayStr);
                     setIsDatePickerOpen(false);
                   }}
-                  className="pixel-badge bg-[#a3e635] text-black border-2 border-black shadow-[2px_2px_0px_#000] cursor-pointer active:translate-x-0.5 active:translate-y-0.5"
+                  className="text-xs font-bold text-indigo-600 hover:text-indigo-800 cursor-pointer"
                 >
-                  HARI INI ({todayStr})
+                  Hari Ini ({todayStr})
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setIsDatePickerOpen(false)}
-                  className="px-3 py-1 bg-white border-2 border-black rounded-lg text-xs font-black uppercase text-black hover:bg-slate-100 cursor-pointer shadow-[2px_2px_0px_#000] active:translate-x-0.5 active:translate-y-0.5"
+                  className="px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-full text-xs font-semibold text-slate-700 cursor-pointer transition-colors"
                 >
                   Tutup
                 </button>

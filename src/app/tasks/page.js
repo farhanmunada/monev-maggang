@@ -20,26 +20,26 @@ const COLUMNS = [
   {
     id: "todo",
     title: "To Do",
-    tag: "[TODO]",
-    tagClass: "bg-white text-black border-2 border-black shadow-[2px_2px_0px_#000]",
-    headerBg: "bg-white",
-    dropHighlight: "border-3 border-dashed border-black bg-white",
+    tag: "To Do",
+    tagClass: "bg-slate-100 text-slate-700 border border-slate-200/80",
+    headerBg: "bg-slate-50/80",
+    dropHighlight: "ring-2 ring-indigo-500/50 bg-indigo-50/40",
   },
   {
     id: "in_progress",
     title: "In Progress",
-    tag: "[RUN]",
-    tagClass: "bg-[#8b5cf6] text-white border-2 border-black shadow-[2px_2px_0px_#000]",
-    headerBg: "bg-white",
-    dropHighlight: "border-3 border-dashed border-black bg-[#ede9fe]",
+    tag: "In Progress",
+    tagClass: "bg-indigo-50 text-indigo-700 border border-indigo-200/80",
+    headerBg: "bg-indigo-50/50",
+    dropHighlight: "ring-2 ring-indigo-500/50 bg-indigo-50/40",
   },
   {
     id: "done",
     title: "Done",
-    tag: "[DONE]",
-    tagClass: "bg-[#a3e635] text-black border-2 border-black shadow-[2px_2px_0px_#000]",
-    headerBg: "bg-white",
-    dropHighlight: "border-3 border-dashed border-black bg-[#d9f99d]",
+    tag: "Done",
+    tagClass: "bg-emerald-50 text-emerald-700 border border-emerald-200/80",
+    headerBg: "bg-emerald-50/50",
+    dropHighlight: "ring-2 ring-emerald-500/50 bg-emerald-50/40",
   },
 ];
 
@@ -112,7 +112,6 @@ export default function TasksPage() {
   };
 
   const updateStatus = async (id, newStatus) => {
-    // Optimistic UI update
     setTasks((prev) =>
       prev.map((t) => (t.id === id ? { ...t, status: newStatus } : t))
     );
@@ -131,15 +130,15 @@ export default function TasksPage() {
   const deleteTask = (id) => {
     toast(
       (t) => (
-        <div className="flex flex-col gap-2.5 font-mono">
-          <span className="font-black text-xs text-black">HAPUS TASK INI PERMANEN?</span>
+        <div className="flex flex-col gap-2.5">
+          <span className="font-semibold text-xs text-slate-900">Hapus task ini secara permanen?</span>
           <div className="flex gap-2 justify-end">
             <button
               type="button"
               onClick={() => toast.dismiss(t.id)}
-              className="px-2.5 py-1 bg-white border border-black text-black rounded text-xs font-bold hover:bg-slate-100 cursor-pointer"
+              className="px-3 py-1 bg-white border border-slate-200 text-slate-700 rounded-full text-xs font-semibold hover:bg-slate-50 cursor-pointer transition-colors"
             >
-              BATAL
+              Batal
             </button>
             <button
               type="button"
@@ -155,9 +154,9 @@ export default function TasksPage() {
                   toast.error("Gagal menghapus task.");
                 }
               }}
-              className="px-2.5 py-1 bg-black text-white border border-black rounded text-xs font-black shadow-[1.5px_1.5px_0px_#000] active:translate-x-0.5 active:translate-y-0.5 cursor-pointer"
+              className="px-3 py-1 bg-rose-600 text-white rounded-full text-xs font-semibold hover:bg-rose-700 cursor-pointer transition-colors shadow-2xs"
             >
-              HAPUS
+              Hapus
             </button>
           </div>
         </div>
@@ -185,7 +184,6 @@ export default function TasksPage() {
     setIsModalOpen(true);
   };
 
-  // Drag and Drop handlers
   const handleDragStart = (e, taskId) => {
     setDraggedTaskId(taskId);
     e.dataTransfer.setData("text/plain", taskId);
@@ -214,14 +212,12 @@ export default function TasksPage() {
     setDraggedTaskId(null);
   };
 
-  // Metrics calculation
   const totalTasks = tasks.length;
   const doneTasks = tasks.filter((t) => t.status === "done").length;
   const inProgressTasks = tasks.filter((t) => t.status === "in_progress").length;
   const todoTasks = tasks.filter((t) => t.status === "todo").length;
   const completionRate = totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0;
 
-  // Filtered tasks by search query
   const filteredTasks = useMemo(() => {
     if (!searchQuery.trim()) return tasks;
     const q = searchQuery.toLowerCase();
@@ -233,17 +229,17 @@ export default function TasksPage() {
   }, [tasks, searchQuery]);
 
   return (
-    <div className="space-y-5 md:space-y-6 pb-28 md:pb-16">
-      {/* Visual Header */}
-      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b-3 border-black">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="pixel-badge bg-[#8b5cf6] text-white">
-              KANBAN.EXEC
+    <div className="space-y-7 md:space-y-8 pb-32 md:pb-20 max-w-7xl mx-auto">
+      {/* Header Banner */}
+      <header className="bg-white/95 border border-indigo-100/90 rounded-3xl p-6 sm:p-7 md:p-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-5 shadow-xs hover:shadow-md transition-all">
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80 shadow-2xs">
+              Papan Kerja
             </span>
-            <span className="text-[11px] font-mono font-bold text-slate-700">Papan Alur Kerja</span>
+            <span className="text-xs text-slate-500 font-medium">Manajemen Tugas & Sprint Harian</span>
           </div>
-          <h1 className="text-xl md:text-3xl font-black text-black uppercase tracking-tight">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
             Papan Tugas Harian
           </h1>
         </div>
@@ -251,85 +247,85 @@ export default function TasksPage() {
         <button
           type="button"
           onClick={() => openModal()}
-          className="brutal-btn bg-[#a3e635] text-black hover:bg-[#84cc16] text-xs px-4 py-2.5 rounded-xl font-black flex items-center gap-2 cursor-pointer w-fit"
+          className="bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white text-xs px-5 py-2.5 rounded-full font-bold shadow-sm shadow-indigo-500/25 hover:shadow-indigo-500/35 flex items-center gap-2 cursor-pointer w-fit transition-all active:scale-95"
         >
-          <Plus className="w-4 h-4 stroke-[3]" />
-          <span>Tambah Task</span>
+          <Plus className="w-4 h-4" />
+          <span>Tambah Task Baru</span>
         </button>
       </header>
 
-      {/* Visual KPI & Search */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      {/* KPI & Search */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         {/* Metric Progress Visual Card */}
-        <div className="brutal-card bg-white p-4 md:col-span-2 flex flex-col justify-between">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-black uppercase text-black flex items-center gap-1.5">
-              <Zap className="w-4 h-4 text-black fill-[#a3e635]" /> Progres Eksekusi
+        <div className="bg-white/95 border border-indigo-100/90 rounded-3xl p-6 md:col-span-2 flex flex-col justify-between shadow-xs hover:shadow-md transition-all">
+          <div className="flex items-center justify-between mb-3.5">
+            <span className="text-xs font-bold text-slate-900 flex items-center gap-2">
+              <Zap className="w-4 h-4 text-amber-500 fill-amber-500" /> Progres Penyelesaian
             </span>
             <div className="flex items-center gap-2">
-              <span className="pixel-counter">
-                {doneTasks}/{totalTasks}
+              <span className="text-xs font-semibold text-slate-500">
+                {doneTasks} dari {totalTasks} selesai
               </span>
-              <span className="text-xs font-black font-mono bg-[#a3e635] text-black px-2 py-0.5 border border-black shadow-[1.5px_1.5px_0px_#000] rounded">
+              <span className="text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80 px-2.5 py-0.5 rounded-full shadow-2xs">
                 {completionRate}%
               </span>
             </div>
           </div>
 
-          <div className="w-full bg-white border-2 border-black rounded-lg h-3.5 overflow-hidden p-0.5 shadow-[2px_2px_0px_#000] mb-3">
+          <div className="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden mb-4 p-0.5 border border-slate-200/50">
             <div
-              className="bg-[#a3e635] h-full rounded border-r border-black transition-all duration-500"
+              className="bg-gradient-to-r from-indigo-500 to-emerald-500 h-full rounded-full transition-all duration-500"
               style={{ width: `${completionRate}%` }}
             />
           </div>
 
           {/* Status Chips */}
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="pixel-badge bg-white text-black">
-              {todoTasks} TODO
+            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200/80 shadow-2xs">
+              {todoTasks} To Do
             </span>
-            <span className="pixel-badge bg-[#8b5cf6] text-white">
-              {inProgressTasks} WIP
+            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80 shadow-2xs">
+              {inProgressTasks} In Progress
             </span>
-            <span className="pixel-badge bg-[#a3e635] text-black">
-              {doneTasks} DONE
+            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80 shadow-2xs">
+              {doneTasks} Selesai
             </span>
           </div>
         </div>
 
-        {/* Live Search Input */}
-        <div className="brutal-card bg-white p-4 md:col-span-2 flex flex-col justify-center">
-          <label className="text-[11px] font-black uppercase text-black mb-1.5 flex items-center gap-1.5 font-mono">
-            <Search className="w-3.5 h-3.5 stroke-[2.5]" /> Filter Cepat Task
+        {/* Live Search Input Card */}
+        <div className="bg-white/95 border border-indigo-100/90 rounded-3xl p-6 md:col-span-2 flex flex-col justify-center shadow-xs hover:shadow-md transition-all">
+          <label className="text-xs font-bold text-slate-700 mb-2 flex items-center gap-2">
+            <Search className="w-4 h-4 text-indigo-500" /> Filter & Cari Task
           </label>
           <div className="relative">
             <input
               type="text"
-              placeholder="Ketik kata kunci judul..."
+              placeholder="Cari berdasarkan judul atau deskripsi..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full px-3 py-2 bg-white border-2 border-black rounded-lg text-xs font-bold shadow-[2px_2px_0px_#000] focus:outline-none focus:bg-[#faf5ff] transition-all font-sans"
+              className="w-full px-4 py-2.5 bg-slate-50/70 border border-slate-200 rounded-2xl text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500 transition-all font-sans"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-black hover:bg-black hover:text-white p-1 rounded font-bold"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1 rounded-full font-bold cursor-pointer transition-colors"
               >
-                <X className="w-3.5 h-3.5 stroke-[3]" />
+                <X className="w-3.5 h-3.5" />
               </button>
             )}
           </div>
         </div>
       </div>
 
-      {/* Neo-Brutalism Kanban Board */}
+      {/* Kanban Board */}
       {loading ? (
         <div className="flex justify-center py-20">
-          <Loader2 className="w-8 h-8 animate-spin text-black stroke-[3]" />
+          <Loader2 className="w-7 h-7 animate-spin text-indigo-600" />
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 pb-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pb-4">
           {COLUMNS.map((col) => {
             const colTasks = filteredTasks.filter((t) => t.status === col.id);
             const isTarget = dragOverColId === col.id;
@@ -340,48 +336,42 @@ export default function TasksPage() {
                 onDragOver={(e) => handleDragOver(e, col.id)}
                 onDragLeave={handleDragLeave}
                 onDrop={(e) => handleDrop(e, col.id)}
-                className={`border-[2.5px] border-black rounded-2xl flex flex-col transition-all overflow-hidden bg-white shadow-[4px_4px_0px_0px_#000] ${
+                className={`border border-indigo-100/80 rounded-3xl flex flex-col transition-all overflow-hidden bg-slate-50/60 shadow-xs hover:shadow-md ${
                   isTarget ? col.dropHighlight : ""
                 }`}
               >
                 {/* Column Header */}
-                <div className={`p-3.5 border-b-2 border-black flex justify-between items-center ${col.headerBg}`}>
+                <div className="p-4 border-b border-indigo-100/60 flex justify-between items-center bg-white/80 backdrop-blur-xs">
                   <div className="flex items-center gap-2">
-                    <span className={`pixel-badge ${col.tagClass}`}>
+                    <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border shadow-2xs ${col.tagClass}`}>
                       {col.tag}
                     </span>
-                    <h3 className="font-black text-xs uppercase text-black tracking-tight">
-                      {col.title}
-                    </h3>
-                    <span className="pixel-counter">
-                      {colTasks.length}
+                    <span className="text-xs font-bold text-slate-500">
+                      ({colTasks.length})
                     </span>
                   </div>
 
                   <button
                     type="button"
                     onClick={() => openModal(null, col.id)}
-                    className="p-1 rounded-lg border border-black bg-white hover:bg-[#a3e635] text-black transition-colors cursor-pointer shadow-[1.5px_1.5px_0px_#000] active:translate-x-0.5 active:translate-y-0.5"
-                    title={`Tambah task langsung di ${col.title}`}
+                    className="p-1.5 rounded-full text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition-colors cursor-pointer"
+                    title={`Tambah task di ${col.title}`}
                   >
-                    <Plus className="w-4 h-4 stroke-[3]" />
+                    <Plus className="w-4 h-4" />
                   </button>
                 </div>
 
                 {/* Drop Container & Tasks List */}
-                <div className="p-3.5 flex-1 space-y-3 min-h-[360px] bg-white">
+                <div className="p-3.5 flex-1 space-y-3 min-h-[380px]">
                   {colTasks.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center py-16 text-center border-2 border-dashed border-black rounded-xl bg-white">
-                      <span className="pixel-badge bg-white text-black border border-black mb-2">
-                        KOSONG
-                      </span>
-                      <p className="text-xs font-mono font-bold text-slate-500">Belum ada task di sini</p>
+                    <div className="flex flex-col items-center justify-center py-16 text-center border border-dashed border-indigo-200/70 rounded-2xl bg-white/70">
+                      <p className="text-xs text-slate-400 font-semibold">Belum ada task</p>
                       <button
                         type="button"
                         onClick={() => openModal(null, col.id)}
-                        className="mt-3 text-[11px] font-black uppercase tracking-wider text-black bg-[#a3e635] px-2.5 py-1 rounded border border-black shadow-[1.5px_1.5px_0px_#000] flex items-center gap-1 cursor-pointer"
+                        className="mt-3 text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 cursor-pointer transition-colors"
                       >
-                        <Plus className="w-3.5 h-3.5 stroke-[3]" /> Tambah Task
+                        <Plus className="w-3.5 h-3.5" /> Tambah Task
                       </button>
                     </div>
                   ) : (
@@ -390,64 +380,64 @@ export default function TasksPage() {
                         key={task.id}
                         draggable
                         onDragStart={(e) => handleDragStart(e, task.id)}
-                        className="bg-white border-2 border-black rounded-xl p-3.5 shadow-[3px_3px_0px_0px_#000] hover:-translate-y-1 hover:shadow-[5px_5px_0px_0px_#000] transition-all flex flex-col group cursor-grab active:cursor-grabbing"
+                        className="bg-white border border-indigo-100/70 rounded-2xl p-4 shadow-2xs hover:border-indigo-200 hover:shadow-sm hover:-translate-y-0.5 transition-all flex flex-col group cursor-grab active:cursor-grabbing"
                       >
                         {/* Top: Checkbox, Title & Actions */}
-                        <div className="flex items-start justify-between gap-2 mb-1.5">
+                        <div className="flex items-start justify-between gap-2.5 mb-2">
                           <div className="flex items-start gap-2.5 flex-1 min-w-0">
                             {/* Toggle Checkbox */}
                             <button
                               type="button"
                               onClick={() => updateStatus(task.id, task.status === "done" ? "todo" : "done")}
-                              className="mt-0.5 text-black hover:text-[#a3e635] transition-colors cursor-pointer shrink-0"
+                              className="mt-0.5 text-slate-400 hover:text-emerald-600 transition-colors cursor-pointer shrink-0"
                               title={task.status === "done" ? "Kembalikan ke To Do" : "Tandai Selesai"}
                             >
                               {task.status === "done" ? (
-                                <CheckCircle2 className="w-4 h-4 text-[#a3e635] fill-black stroke-[2.5]" />
+                                <CheckCircle2 className="w-4 h-4 text-emerald-600 fill-emerald-50" />
                               ) : (
-                                <Circle className="w-4 h-4 stroke-[2.5]" />
+                                <Circle className="w-4 h-4 text-slate-300 hover:text-slate-400" />
                               )}
                             </button>
 
                             <h4
-                              className={`font-black text-xs text-black leading-snug line-clamp-2 ${
-                                task.status === "done" ? "line-through text-slate-400 font-normal" : ""
+                              className={`text-xs font-bold leading-snug line-clamp-2 ${
+                                task.status === "done" ? "line-through text-slate-400" : "text-slate-900"
                               }`}
                             >
                               {task.title}
                             </h4>
                           </div>
 
-                          <div className="flex items-center gap-1 opacity-70 group-hover:opacity-100 transition-opacity shrink-0">
+                          <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
                             <button
                               type="button"
                               onClick={() => openModal(task)}
-                              className="p-1 text-black hover:bg-[#a3e635] rounded border border-transparent hover:border-black cursor-pointer"
+                              className="p-1 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg cursor-pointer transition-colors"
                               title="Edit task"
                             >
-                              <Edit2 className="w-3.5 h-3.5 stroke-[2.5]" />
+                              <Edit2 className="w-3.5 h-3.5" />
                             </button>
                             <button
                               type="button"
                               onClick={() => deleteTask(task.id)}
-                              className="p-1 text-black hover:bg-black hover:text-white rounded border border-transparent hover:border-black cursor-pointer"
+                              className="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer transition-colors"
                               title="Hapus task"
                             >
-                              <Trash2 className="w-3.5 h-3.5 stroke-[2.5]" />
+                              <Trash2 className="w-3.5 h-3.5" />
                             </button>
                           </div>
                         </div>
 
                         {/* Content preview */}
                         {task.content && (
-                          <p className="text-[11px] font-mono text-slate-700 line-clamp-2 mb-2 leading-relaxed pl-6 font-bold">
+                          <p className="text-xs text-slate-600 line-clamp-2 mb-2.5 leading-relaxed pl-6.5">
                             {task.content}
                           </p>
                         )}
 
                         {/* Bottom: Fast Move Shortcuts */}
-                        <div className="flex items-center justify-between pt-2 border-t border-black mt-auto pl-6 text-[10px]">
-                          <span className="text-slate-500 font-mono text-[9px] font-bold">
+                        <div className="flex items-center justify-between pt-2.5 border-t border-slate-100 mt-auto pl-6.5 text-[11px]">
+                          <span className="text-slate-400 text-[11px] font-medium">
                             {new Date(task.created_at).toLocaleDateString("id-ID", {
                               day: "numeric",
                               month: "short",
@@ -459,30 +449,30 @@ export default function TasksPage() {
                               <button
                                 type="button"
                                 onClick={() => updateStatus(task.id, "todo")}
-                                className="px-1.5 py-0.5 rounded border border-black bg-white hover:bg-slate-100 text-black font-mono text-[9px] font-black shadow-[1px_1px_0px_#000] active:translate-x-0.5 active:translate-y-0.5 cursor-pointer"
+                                className="px-2.5 py-0.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-[11px] font-semibold cursor-pointer transition-colors shadow-2xs"
                                 title="Pindah ke To Do"
                               >
-                                ← TODO
+                                To Do
                               </button>
                             )}
                             {col.id !== "in_progress" && (
                               <button
                                 type="button"
                                 onClick={() => updateStatus(task.id, "in_progress")}
-                                className="px-1.5 py-0.5 rounded border border-black bg-[#8b5cf6] hover:bg-[#7c3aed] text-white font-mono text-[9px] font-black shadow-[1px_1px_0px_#000] active:translate-x-0.5 active:translate-y-0.5 cursor-pointer"
+                                className="px-2.5 py-0.5 rounded-full border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-semibold cursor-pointer transition-colors shadow-2xs"
                                 title="Pindah ke In Progress"
                               >
-                                ⚡ WIP
+                                WIP
                               </button>
                             )}
                             {col.id !== "done" && (
                               <button
                                 type="button"
                                 onClick={() => updateStatus(task.id, "done")}
-                                className="px-1.5 py-0.5 rounded border border-black bg-[#a3e635] hover:bg-[#84cc16] text-black font-mono text-[9px] font-black shadow-[1px_1px_0px_#000] active:translate-x-0.5 active:translate-y-0.5 cursor-pointer"
+                                className="px-2.5 py-0.5 rounded-full border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-semibold cursor-pointer transition-colors shadow-2xs"
                                 title="Pindah ke Done"
                               >
-                                ✓ DONE
+                                Selesai
                               </button>
                             )}
                           </div>
@@ -497,43 +487,43 @@ export default function TasksPage() {
         </div>
       )}
 
-      {/* Task Modal (Add / Edit) with Neo-Brutalist Styling */}
+      {/* Task Modal (Add / Edit) */}
       {isModalOpen && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-150">
-          <div className="bg-white w-full max-w-md rounded-2xl shadow-[8px_8px_0px_0px_#000] flex flex-col overflow-hidden border-[3px] border-black animate-brutal-pop">
-            <div className="p-4 border-b-2 border-black flex justify-between items-center bg-[#8b5cf6] text-white">
-              <div className="flex items-center gap-2">
-                <span className="pixel-badge bg-black text-[#a3e635] border border-black">
-                  {formData.id ? "EDIT" : "NEW"}
+        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-in fade-in duration-150">
+          <div className="bg-white w-full max-w-md rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-indigo-100 animate-in zoom-in-95 duration-150">
+            <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-gradient-to-r from-indigo-50/50 to-violet-50/50">
+              <div className="flex items-center gap-2.5">
+                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80 shadow-2xs">
+                  {formData.id ? "Edit Task" : "Task Baru"}
                 </span>
-                <h2 className="text-sm font-black uppercase text-white">
+                <h2 className="text-sm font-bold text-slate-900">
                   {formData.id ? "Edit Task" : "Tambah Task Baru"}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="text-white hover:bg-black p-1 rounded-lg border-2 border-black cursor-pointer shadow-[2px_2px_0px_#000] active:translate-x-0.5 active:translate-y-0.5"
+                className="text-slate-400 hover:text-slate-700 p-1.5 rounded-full hover:bg-white transition-colors cursor-pointer"
               >
-                <X className="w-4 h-4 stroke-[3]" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="p-5 flex flex-col gap-4">
+            <form onSubmit={handleSubmit} className="p-6 flex flex-col gap-4">
               <div>
-                <label className="block text-xs font-black uppercase text-black mb-1.5 font-mono">
+                <label className="block text-xs font-bold text-slate-700 mb-2">
                   Kolom Status
                 </label>
-                <div className="grid grid-cols-3 gap-1.5">
+                <div className="grid grid-cols-3 gap-2">
                   {COLUMNS.map((col) => (
                     <button
                       key={col.id}
                       type="button"
                       onClick={() => setFormData({ ...formData, status: col.id })}
-                      className={`py-1.5 px-2 rounded-lg text-xs font-black uppercase tracking-wider transition-all cursor-pointer border-2 border-black ${
+                      className={`py-2 px-3 rounded-full text-xs font-bold transition-all cursor-pointer border ${
                         formData.status === col.id
-                          ? "bg-[#a3e635] text-black shadow-[2px_2px_0px_#000] -translate-y-0.5"
-                          : "bg-white text-black hover:bg-[#a3e635]"
+                          ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white border-transparent shadow-xs"
+                          : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
                       }`}
                     >
                       {col.title}
@@ -543,7 +533,7 @@ export default function TasksPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-black uppercase text-black mb-1.5 font-mono">
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
                   Judul Task
                 </label>
                 <input
@@ -553,27 +543,27 @@ export default function TasksPage() {
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                   placeholder="Misal: Perbaiki responsive layout mobile..."
-                  className="w-full bg-white border-2 border-black rounded-lg px-3 py-2 text-xs font-bold shadow-[2px_2px_0px_#000] focus:outline-none focus:bg-[#faf5ff] font-sans"
+                  className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500 font-sans"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-black uppercase text-black mb-1.5 font-mono">
-                  Deskripsi / Checklist Catatan
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  Deskripsi / Catatan Teknis
                 </label>
                 <textarea
                   value={formData.content}
                   onChange={(e) => setFormData({ ...formData, content: e.target.value })}
                   placeholder="Catatan teknis singkat atau instruksi..."
                   rows={3}
-                  className="w-full bg-white border-2 border-black rounded-lg px-3 py-2 text-xs font-bold shadow-[2px_2px_0px_#000] focus:outline-none focus:bg-[#faf5ff] resize-none leading-relaxed font-sans"
+                  className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500 resize-none leading-relaxed font-sans"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-3 rounded-xl bg-[#a3e635] hover:bg-[#8ee01a] text-black font-black uppercase tracking-wider text-xs border-2 border-black shadow-[4px_4px_0px_0px_#000] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_0px_#000] active:translate-x-1 active:translate-y-1 active:shadow-none transition-all disabled:opacity-60 cursor-pointer"
+                className="w-full py-2.5 rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold text-xs shadow-md shadow-indigo-500/25 transition-all active:scale-95 disabled:opacity-60 cursor-pointer"
               >
                 {isSubmitting ? "Menyimpan..." : "Simpan Task"}
               </button>

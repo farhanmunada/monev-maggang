@@ -77,15 +77,15 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="space-y-5 md:space-y-6 pb-28 md:pb-16">
+    <div className="space-y-7 md:space-y-8 pb-32 md:pb-20">
       {/* 1. Hero Greeting Banner (Bento full width) */}
       <BentoGreeting telemetry={telemetry} />
 
-      {/* 2. Key Telemetry Metrics (4 Columns) */}
+      {/* 2. Key Telemetry Metrics (3 Columns) */}
       <BentoTelemetry telemetry={telemetry} />
 
-      {/* 4. Operational Grid: Jurnal Terkini & Task Prioritas */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
+      {/* 3. Operational Grid: Jurnal Terkini & Task Prioritas */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-7">
         <RecentLogsWidget logs={recentLogs} loading={loading} />
         <ActiveTasksWidget
           tasks={activeTasks}

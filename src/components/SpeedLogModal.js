@@ -2,19 +2,30 @@
 
 import { useState } from "react";
 import { usePathname } from "next/navigation";
-import { X, Zap, Clock, Loader2 } from "lucide-react";
+import {
+  X,
+  Zap,
+  Clock,
+  Loader2,
+  Code2,
+  Bug,
+  Wrench,
+  Monitor,
+  Users2,
+  CheckCircle2,
+} from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import toast from "react-hot-toast";
 import { formatYMD } from "@/lib/date";
 
 const PRESET_CHIPS = [
-  { label: "STANDUP", prefix: "Daily Standup Meeting", icon: "⚡" },
-  { label: "DEV", prefix: "Slicing & Feature Development", icon: "💻" },
-  { label: "BUGFIX", prefix: "Debugging & Problem Resolution", icon: "🐞" },
-  { label: "MAINT", prefix: "Maintenance & Perawatan Hardware", icon: "🛠️" },
-  { label: "HW-CHECK", prefix: "Pengecekan & Diagnosis Hardware", icon: "🖥️" },
-  { label: "MEETING", prefix: "Team Sync & Discussion", icon: "🤝" },
-  { label: "TESTING", prefix: "Manual Testing & QA Review", icon: "🧪" },
+  { label: "Standup", prefix: "Daily Standup Meeting", icon: Clock },
+  { label: "Dev", prefix: "Slicing & Feature Development", icon: Code2 },
+  { label: "Bugfix", prefix: "Debugging & Problem Resolution", icon: Bug },
+  { label: "Maint", prefix: "Maintenance & Perawatan Hardware", icon: Wrench },
+  { label: "HW-Check", prefix: "Pengecekan & Diagnosis Hardware", icon: Monitor },
+  { label: "Meeting", prefix: "Team Sync & Discussion", icon: Users2 },
+  { label: "Testing", prefix: "Manual Testing & QA Review", icon: CheckCircle2 },
 ];
 
 export default function SpeedLogModal() {
@@ -94,7 +105,7 @@ export default function SpeedLogModal() {
 
       if (actError) throw actError;
 
-      toast.success("Aktivitas tercatat ke logbook hari ini!");
+      toast.success("Aktivitas tercatat ke logbook hari ini.");
       setIsOpen(false);
     } catch (err) {
       console.error("Error speed logging:", err);
@@ -106,83 +117,82 @@ export default function SpeedLogModal() {
 
   return (
     <>
-      {/* Floating Speed Log Button (Neo-Brutalist floating action) */}
+      {/* Floating Speed Log Button */}
       <button
         type="button"
         onClick={handleOpen}
-        className="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-40 bg-[#a3e635] text-black px-3.5 py-2 rounded-xl shadow-[4px_4px_0px_0px_#000] border-[2.5px] border-black transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_0px_#000] active:translate-x-1 active:translate-y-1 active:shadow-none flex items-center gap-2 cursor-pointer group select-none"
-        title="Catat Cepat Log Harian Tanpa Pindah Rute"
+        className="fixed bottom-20 md:bottom-7 right-4 md:right-7 z-40 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white px-4 py-2.5 rounded-full shadow-lg shadow-indigo-500/25 border border-indigo-400/30 transition-all flex items-center gap-2 cursor-pointer select-none active:scale-95 hover:shadow-indigo-500/40"
+        title="Catat Cepat Log Harian"
       >
-        <div className="w-5 h-5 rounded-md bg-black text-[#a3e635] flex items-center justify-center font-bold">
-          <Zap className="w-3 h-3 fill-current" />
-        </div>
-        <span className="font-mono font-black text-xs uppercase tracking-wider">
-          SPEED.LOG
+        <Zap className="w-4 h-4 text-amber-300 fill-amber-300" />
+        <span className="text-xs font-bold tracking-tight">
+          Speed Log
         </span>
       </button>
 
       {/* Speed Log Dialog */}
       {isOpen && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-150">
-          <div className="bg-white w-full max-w-md rounded-2xl shadow-[8px_8px_0px_0px_#000] flex flex-col overflow-hidden border-[3px] border-black animate-brutal-pop">
+        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <div className="bg-white w-full max-w-md rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-indigo-100 animate-in fade-in zoom-in-95 duration-150">
             {/* Header */}
-            <div className="p-4 border-b-2 border-black flex items-center justify-between bg-[#8b5cf6] text-white">
+            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-indigo-50/50 to-violet-50/50">
               <div className="flex items-center gap-2">
-                <span className="pixel-badge bg-black text-[#a3e635] border border-black shadow-[1.5px_1.5px_0px_#000]">
-                  FAST.ENTRY
-                </span>
-                <h3 className="text-sm font-black uppercase text-white">
-                  Catat Cepat Aktivitas Hari Ini
+                <span className="w-2.5 h-2.5 rounded-full bg-indigo-600 animate-pulse" />
+                <h3 className="text-sm font-bold text-slate-900">
+                  Catat Cepat Aktivitas
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="text-white hover:bg-black p-1 rounded-lg border-2 border-black transition-colors cursor-pointer shadow-[2px_2px_0px_#000] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+                className="text-slate-400 hover:text-slate-700 p-1.5 rounded-full hover:bg-white transition-colors cursor-pointer"
               >
-                <X className="w-4 h-4 stroke-[3]" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Form */}
-            <form onSubmit={handleSubmit} className="p-5 space-y-4">
+            <form onSubmit={handleSubmit} className="p-6 space-y-4">
               {/* Preset Chips */}
               <div>
-                <label className="block text-[11px] font-black uppercase text-black mb-1.5 font-mono">
-                  Preset 1-Klik:
+                <label className="block text-xs font-bold text-slate-700 mb-2">
+                  Preset Cepat
                 </label>
                 <div className="flex flex-wrap gap-1.5">
-                  {PRESET_CHIPS.map((chip) => (
-                    <button
-                      key={chip.label}
-                      type="button"
-                      onClick={() => handleApplyPreset(chip)}
-                      className="pixel-badge bg-white text-black border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#a3e635] hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none cursor-pointer transition-all"
-                    >
-                      <span>{chip.icon}</span>
-                      <span>{chip.label}</span>
-                    </button>
-                  ))}
+                  {PRESET_CHIPS.map((chip) => {
+                    const ChipIcon = chip.icon;
+                    return (
+                      <button
+                        key={chip.label}
+                        type="button"
+                        onClick={() => handleApplyPreset(chip)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100/80 hover:bg-indigo-50 hover:text-indigo-600 border border-slate-200 text-slate-700 transition-all cursor-pointer shadow-2xs hover:scale-105 active:scale-95"
+                      >
+                        <ChipIcon className="w-3 h-3 text-slate-500" />
+                        <span>{chip.label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
               {/* Time Range */}
               <div>
-                <label className="block text-[11px] font-black uppercase text-black mb-1 flex items-center gap-1 font-mono">
-                  <Clock className="w-3.5 h-3.5 stroke-[2.5]" /> Jam / Waktu Pengerjaan
+                <label className="block text-xs font-bold text-slate-700 mb-1.5 flex items-center gap-1">
+                  <Clock className="w-3.5 h-3.5 text-indigo-500" /> Waktu Pengerjaan
                 </label>
                 <input
                   type="text"
                   value={timeRange}
                   onChange={(e) => setTimeRange(e.target.value)}
-                  placeholder="Misal: 07:00 - 08:30 atau 10:30 - 12:30"
-                  className="w-full bg-white border-2 border-black rounded-lg px-3 py-2 text-xs font-mono font-bold shadow-[2px_2px_0px_#000] focus:outline-none focus:bg-[#faf5ff]"
+                  placeholder="Misal: 08:00 - 09:30"
+                  className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/25"
                 />
               </div>
 
               {/* Title Input */}
               <div>
-                <label className="block text-[11px] font-black uppercase text-black mb-1 font-mono">
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
                   Aktivitas yang Dikerjakan
                 </label>
                 <input
@@ -191,22 +201,22 @@ export default function SpeedLogModal() {
                   autoFocus
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="Ketik apa yang barusan kamu kerjakan..."
-                  className="w-full bg-white border-2 border-black rounded-lg px-3 py-2 text-xs font-bold shadow-[2px_2px_0px_#000] focus:outline-none focus:bg-[#faf5ff]"
+                  placeholder="Ketik apa yang baru saja dikerjakan..."
+                  className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/25"
                 />
               </div>
 
               {/* Brief Description */}
               <div>
-                <label className="block text-[11px] font-black uppercase text-black mb-1 font-mono">
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
                   Catatan Tambahan (Opsional)
                 </label>
                 <input
                   type="text"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Detail singkat hasil atau kendala..."
-                  className="w-full bg-white border-2 border-black rounded-lg px-3 py-2 text-xs font-bold shadow-[2px_2px_0px_#000] focus:outline-none focus:bg-[#faf5ff]"
+                  placeholder="Detail singkat hasil atau tindak lanjut..."
+                  className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/25"
                 />
               </div>
 
@@ -214,16 +224,16 @@ export default function SpeedLogModal() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-3 rounded-xl bg-[#a3e635] hover:bg-[#8ee01a] text-black font-black uppercase tracking-wider text-xs border-2 border-black shadow-[4px_4px_0px_0px_#000] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_0px_#000] active:translate-x-1 active:translate-y-1 active:shadow-none transition-all disabled:opacity-60 cursor-pointer flex items-center justify-center gap-2"
+                className="w-full py-2.5 rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold text-xs transition-all disabled:opacity-60 cursor-pointer flex items-center justify-center gap-2 shadow-md shadow-indigo-500/25 active:scale-95"
               >
                 {isSubmitting ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin stroke-[2.5]" />
+                    <Loader2 className="w-4 h-4 animate-spin" />
                     <span>Menyimpan...</span>
                   </>
                 ) : (
                   <>
-                    <Zap className="w-4 h-4 fill-current" />
+                    <Zap className="w-4 h-4 text-amber-300 fill-amber-300" />
                     <span>Simpan ke Jurnal Hari Ini</span>
                   </>
                 )}
