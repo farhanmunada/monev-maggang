@@ -6,26 +6,30 @@ function getTypeInfo(type) {
   switch (type) {
     case "materi":
       return {
-        badgeClass: "bg-indigo-50 text-indigo-700 border-indigo-200/80",
+        cardBg: "bg-white shadow-[0_4px_24px_rgba(9,9,11,0.05)] hover:shadow-[0_10px_28px_rgba(0,87,255,0.14)]",
+        badgeClass: "bg-[#0057FF] text-white",
         label: "Materi",
         icon: BookOpen,
       };
     case "meeting":
       return {
-        badgeClass: "bg-amber-50 text-amber-700 border-amber-200/80",
+        cardBg: "bg-white shadow-[0_4px_24px_rgba(9,9,11,0.05)] hover:shadow-[0_10px_28px_rgba(9,9,11,0.12)]",
+        badgeClass: "bg-[#09090b] text-white",
         label: "Meeting",
         icon: Users2,
       };
     case "snippet":
       return {
-        badgeClass: "bg-emerald-50 text-emerald-700 border-emerald-200/80",
+        cardBg: "bg-white shadow-[0_4px_24px_rgba(9,9,11,0.05)] hover:shadow-[0_10px_28px_rgba(43,255,117,0.22)]",
+        badgeClass: "bg-[#2BFF75] text-[#09090b]",
         label: "Snippet",
         icon: Code2,
       };
     case "keyword":
     default:
       return {
-        badgeClass: "bg-violet-50 text-violet-700 border-violet-200/80",
+        cardBg: "bg-white shadow-[0_4px_24px_rgba(9,9,11,0.05)] hover:shadow-[0_10px_28px_rgba(0,87,255,0.10)]",
+        badgeClass: "bg-[#eff4ff] text-[#0057FF]",
         label: "Keyword",
         icon: FileText,
       };
@@ -35,17 +39,16 @@ function getTypeInfo(type) {
 export default function NotesGrid({ notes, onOpenModal, onDelete, onViewNote }) {
   if (notes.length === 0) {
     return (
-      <div className="text-center py-16 text-slate-500 border border-dashed border-indigo-200/70 rounded-3xl bg-white/70 shadow-2xs p-8">
-        <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 mb-2">
-          Kosong
-        </span>
-        <p className="text-xs text-slate-500 font-semibold">Belum ada arsip catatan atau snippet materi.</p>
+      <div className="text-center py-14 text-[#475569] rounded-3xl bg-white shadow-[0_4px_24px_rgba(15,23,42,0.05)] p-8">
+        <p className="text-xs text-[#64748b] font-medium">
+          Belum ada arsip catatan atau snippet materi
+        </p>
       </div>
     );
   }
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
       {notes.map((note) => {
         const info = getTypeInfo(note.type);
         const Icon = info.icon;
@@ -54,50 +57,52 @@ export default function NotesGrid({ notes, onOpenModal, onDelete, onViewNote }) 
           <div
             key={note.id}
             onClick={() => onViewNote && onViewNote(note)}
-            className="border border-indigo-100/80 rounded-3xl p-6 bg-white shadow-xs hover:border-indigo-200 hover:shadow-md hover:-translate-y-1 transition-all flex flex-col group cursor-pointer"
+            className={`rounded-3xl p-5 transition-colors duration-150 flex flex-col group cursor-pointer ${info.cardBg}`}
           >
             <div className="flex justify-between items-start mb-3">
-              <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border shadow-2xs ${info.badgeClass}`}>
-                <Icon className="w-3.5 h-3.5" />
-                {info.label}
+              <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-medium ${info.badgeClass}`}>
+                <Icon className="w-3.5 h-3.5" strokeWidth={1.5} />
+                <span>{info.label}</span>
               </span>
 
               <div className="flex gap-1" onClick={(e) => e.stopPropagation()}>
                 <button
                   type="button"
                   onClick={() => onOpenModal(note)}
-                  className="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg cursor-pointer transition-colors"
+                  className="p-1.5 text-[#71717a] hover:text-[#0057FF] hover:bg-[#eff4ff] rounded-lg cursor-pointer transition-colors duration-150"
                   title="Edit catatan"
+                  aria-label="Edit catatan"
                 >
-                  <Edit2 className="w-3.5 h-3.5" />
+                  <Edit2 className="w-3.5 h-3.5" strokeWidth={1.5} />
                 </button>
                 <button
                   type="button"
                   onClick={() => onDelete(note.id)}
-                  className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer transition-colors"
+                  className="p-1.5 text-[#64748b] hover:text-[#be123c] hover:bg-white/90 rounded-lg cursor-pointer transition-colors duration-150"
                   title="Hapus catatan"
+                  aria-label="Hapus catatan"
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
                 </button>
               </div>
             </div>
 
-            <h3 className="font-bold text-sm text-slate-900 mb-2 line-clamp-2 leading-snug">
+            <h3 className="font-medium text-sm text-[#1e293b] mb-1.5 line-clamp-2 leading-snug">
               {note.title}
             </h3>
 
-            <p className="text-xs text-slate-600 whitespace-pre-wrap flex-1 line-clamp-3 leading-relaxed">
+            <p className="text-[13px] text-[#475569] whitespace-pre-wrap flex-1 line-clamp-3 leading-relaxed">
               {note.content}
             </p>
 
-            <div className="flex items-center justify-between mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-400 font-medium">
+            <div className="flex items-center justify-between mt-4 pt-2 text-xs text-[#64748b] font-mono tabular-nums">
               <span>
                 {new Date(note.created_at).toLocaleDateString("id-ID", {
                   day: "numeric",
                   month: "short",
+                  year: "numeric",
                 })}
               </span>
-              <span className="text-indigo-400 font-bold text-[10px]">#VAULT</span>
             </div>
           </div>
         );

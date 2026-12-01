@@ -3,17 +3,17 @@
 import { useState } from "react";
 import { X, Copy, Check, Edit2, Calendar } from "lucide-react";
 
-function getTypeBadgeClass(type) {
+function getTypeBadge(type) {
   switch (type) {
     case "materi":
-      return "bg-indigo-50 text-indigo-700 border-indigo-200/80";
+      return { label: "Materi", headerBg: "bg-[#0057FF] text-white", cls: "bg-white text-[#0057FF]", dateCls: "text-white/85", iconCls: "text-[#2BFF75]" };
     case "meeting":
-      return "bg-amber-50 text-amber-700 border-amber-200/80";
+      return { label: "Meeting", headerBg: "bg-[#09090b] text-white", cls: "bg-[#2BFF75] text-[#09090b]", dateCls: "text-white/80", iconCls: "text-[#2BFF75]" };
     case "snippet":
-      return "bg-emerald-50 text-emerald-700 border-emerald-200/80";
+      return { label: "Snippet", headerBg: "bg-[#2BFF75] text-[#09090b]", cls: "bg-[#09090b] text-white", dateCls: "text-[#09090b]/80", iconCls: "text-[#09090b]" };
     case "keyword":
     default:
-      return "bg-violet-50 text-violet-700 border-violet-200/80";
+      return { label: "Keyword", headerBg: "bg-white shadow-[0_2px_10px_rgba(9,9,11,0.05)] text-[#09090b]", cls: "bg-[#eff4ff] text-[#0057FF]", dateCls: "text-[#71717a]", iconCls: "text-[#0057FF]" };
   }
 }
 
@@ -41,46 +41,43 @@ export default function NoteDetailModal({ note, onClose, onEdit }) {
       })
     : "-";
 
+  const badge = getTypeBadge(note.type);
+
   return (
     <div
-      className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-in fade-in duration-150"
+      className="fixed inset-0 bg-[#1e293b]/30 backdrop-blur-xs flex items-center justify-center p-4 z-50"
       onClick={onClose}
     >
       <div
-        className="bg-white w-full max-w-xl rounded-3xl shadow-2xl flex flex-col max-h-[85vh] border border-indigo-100 animate-in zoom-in-95 duration-150 overflow-hidden"
+        className="bg-white w-full max-w-xl rounded-3xl shadow-[0_20px_50px_rgba(15,23,42,0.12)] flex flex-col max-h-[85vh] overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3 bg-gradient-to-r from-indigo-50/50 to-violet-50/50">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span
-              className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border shadow-2xs capitalize ${getTypeBadgeClass(
-                note.type
-              )}`}
-            >
-              {note.type}
+        <div className={`px-5 py-4 ${badge.headerBg} flex items-center justify-between gap-3`}>
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-medium ${badge.cls}`}>
+              {badge.label}
             </span>
-            <span className="text-xs text-slate-500 font-medium flex items-center gap-1">
-              <Calendar className="w-3.5 h-3.5 text-indigo-500" />
-              {formattedDate}
+            <span className={`text-xs ${badge.dateCls} font-mono tabular-nums flex items-center gap-1.5`}>
+              <Calendar className={`w-3.5 h-3.5 ${badge.iconCls}`} strokeWidth={1.75} />
+              <span>{formattedDate}</span>
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={handleCopy}
-              className="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-3 py-1 rounded-full transition-colors cursor-pointer flex items-center gap-1.5 text-xs font-semibold shadow-2xs"
+              className="bg-white/90 hover:bg-white text-[#09090b] hover:text-[#0057FF] h-8 px-2.5 rounded-xl transition-colors duration-150 cursor-pointer flex items-center gap-1.5 text-xs font-semibold"
               title="Salin isi catatan"
             >
               {copied ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-emerald-600" />
+                  <Check className="w-3.5 h-3.5 text-[#0057FF]" strokeWidth={2} />
                   <span>Tersalin</span>
                 </>
               ) : (
                 <>
-                  <Copy className="w-3.5 h-3.5 text-slate-400" />
+                  <Copy className="w-3.5 h-3.5 text-[#64748b]" strokeWidth={1.5} />
                   <span>Salin</span>
                 </>
               )}
@@ -89,33 +86,35 @@ export default function NoteDetailModal({ note, onClose, onEdit }) {
             <button
               type="button"
               onClick={() => onEdit(note)}
-              className="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-3 py-1 rounded-full transition-colors cursor-pointer flex items-center gap-1.5 text-xs font-semibold shadow-2xs"
+              className="bg-white/90 hover:bg-white text-[#09090b] hover:text-[#0057FF] h-8 px-2.5 rounded-xl transition-colors duration-150 cursor-pointer flex items-center gap-1.5 text-xs font-semibold"
               title="Edit catatan"
             >
-              <Edit2 className="w-3.5 h-3.5 text-slate-400" />
+              <Edit2 className="w-3.5 h-3.5 text-[#64748b]" strokeWidth={1.5} />
               <span>Edit</span>
             </button>
 
             <button
               type="button"
               onClick={onClose}
-              className="text-slate-400 hover:text-slate-700 p-1.5 rounded-full hover:bg-white transition-colors cursor-pointer"
+              aria-label="Tutup detail catatan"
+              className="text-[#475569] hover:text-[#1e293b] p-1.5 rounded-xl hover:bg-white/80 transition-colors duration-150 cursor-pointer"
             >
-              <X className="w-4 h-4" />
+              <X className="w-4 h-4" strokeWidth={1.5} />
             </button>
           </div>
         </div>
 
-        {/* Content Body */}
-        <div className="p-6 overflow-y-auto flex-1 space-y-4">
-          <h2 className="text-base font-bold text-slate-900 leading-snug">{note.title}</h2>
+        <div className="p-5 overflow-y-auto flex-1 space-y-4">
+          <h2 className="text-base font-medium text-[#1e293b] leading-snug">{note.title}</h2>
 
           <div
-            className={`text-xs text-slate-700 font-normal whitespace-pre-wrap leading-relaxed p-4 bg-slate-50/80 border border-slate-200/80 rounded-2xl ${
-              note.type === "snippet" ? "font-mono bg-slate-900 text-slate-100 border-slate-800" : "font-sans"
+            className={`text-[13px] whitespace-pre-wrap leading-relaxed p-4 rounded-2xl ${
+              note.type === "snippet"
+                ? "font-mono bg-[#09090b] text-[#2BFF75]"
+                : "font-sans bg-[#f8fafc] text-[#09090b]"
             }`}
           >
-            {note.content || <span className="text-slate-400 italic">Tidak ada isi catatan.</span>}
+            {note.content || <span className="text-[#94a3b8]">Tidak ada isi catatan</span>}
           </div>
         </div>
       </div>
