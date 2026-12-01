@@ -1,52 +1,47 @@
-# InternTrack 🚀
+# WorkTrack
 
-**InternTrack** (Monev Magang) adalah aplikasi web komprehensif yang dirancang untuk memonitor, mencatat, dan mengevaluasi aktivitas magang secara efisien. Dibangun dengan menggunakan teknologi modern (Next.js & Supabase) serta ditenagai oleh kecerdasan buatan (Groq AI), aplikasi ini menyederhanakan proses pelaporan magang menjadi lebih bermakna, profesional, dan humanis.
-
----
-
-## ✨ Fitur Utama
-
-### 1. 📊 Dashboard Cerdas & Task Widget
-Memantau statistik absensi dan progres magang dalam satu lirikan. Dilengkapi dengan widget **Task Aktif** untuk mencentang tugas (To Do / In Progress) secara langsung dari beranda.
-
-![Dashboard](public/screenshoot/1.png)
-
-### 2. 📝 Jurnal Harian (Daily Log) Terintegrasi
-Catat kehadiran (Hadir, Izin, Sakit, Alfa), daftar kegiatan berdasarkan jam, rincian pembelajaran harian, hingga kendala yang dihadapi. Mendukung penambahan multi-aktivitas secara *real-time*.
-
-![Jurnal Harian](public/screenshoot/2.png)
-
-### 3. 🤖 Generator Laporan AI (Groq AI)
-Tidak perlu repot merangkai kata untuk laporan bulanan/mingguan. Sistem akan secara otomatis mengkompilasi seluruh jurnal harian, kegiatan, dan kendala, lalu menggunakan kecerdasan buatan (Groq AI) untuk menyusun narasi laporan akhir yang profesional namun tetap humanis.
-
-![AI Report Generator](public/screenshoot/3.png)
-
-### 4. 📋 Kanban Task Board & Catatan (Notion-like)
-Sistem manajemen catatan dan tugas terintegrasi:
-- **Grid View**: Menyimpan ide, materi, dan *keyword* penting.
-- **Kanban Board**: Melacak progres tugas (*To Do*, *In Progress*, *Done*).
-
-### 5. 📱 PWA & Mobile-First UX
-Aplikasi didesain khusus agar sangat nyaman dibuka melalui *smartphone*. Mendukung fitur **PWA (Progressive Web App)** sehingga dapat di-*install* di *homescreen* HP layaknya aplikasi *Native* (Lengkap dengan Web App Manifest dan Custom App Icon).
+**WorkTrack** adalah aplikasi web pencatatan jurnal kerja harian, rekap presensi bulanan, manajemen tugas Kanban, dan arsip catatan teknis. Aplikasi ini dirancang dengan antarmuka Bento Grid modern menggunakan kombinasi palet solid (**White Base**, **Electric Blue**, **Neon Green**, dan **Deep Black**), lengkap dengan aset visual 3D serta penyusunan ringkasan laporan berbasis Groq AI.
 
 ---
 
-## 🛠️ Tech Stack
+## Fitur Utama
 
-- **Framework**: [Next.js 14 (App Router)](https://nextjs.org/)
-- **Styling**: [Tailwind CSS](https://tailwindcss.com/)
-- **Database / BaaS**: [Supabase (PostgreSQL)](https://supabase.com/)
-- **AI Integration**: [Groq API](https://groq.com/) (menggunakan model open-source)
-- **UI Components & Icons**: [Lucide React](https://lucide.dev/), [React Hot Toast](https://react-hot-toast.com/)
+### 1. Dashboard Bento Grid
+Menampilkan ringkasan status jurnal hari ini, kalender pekan berjalan beserta persentase kehadiran, total aktivitas harian, histori jurnal terbaru, dan daftar task prioritas yang dapat diselesaikan langsung dari beranda.
+
+### 2. Jurnal Harian & Kalender Presensi
+- **Editor Jurnal (`/daily-log`):** Mencatat kehadiran (Hadir, Izin, Sakit), daftar aktivitas berbasis jam lengkap dengan dropdown preset cepat, pembelajaran harian (termasuk rangkuman otomatis AI), dan catatan kendala/solusi.
+- **Speed Log:** Modal catat cepat yang dapat diakses dari berbagai halaman untuk menambahkan aktivitas hari ini secara instan.
+- **Kalender Presensi (`/daily-log?view=calendar`):** Rekap presensi bulanan interaktif dengan penanda status Hadir, Izin, Sakit, Alfa, cutoff payroll tanggal 20, pengajuan izin/sakit dengan saran alasan AI, serta dukungan cetak PDF.
+
+### 3. Generator Laporan AI (`/daily-log?action=report`)
+Mengompilasi catatan aktivitas, pembelajaran, dan kendala berdasarkan rentang 1 hari, 7 hari (pekan), atau siklus periode (tanggal 21 hingga 20), lalu menyusun ringkasan laporan yang ringkas dan siap disalin melalui Groq AI.
+
+### 4. Papan Tugas Kanban (`/tasks`) & Catatan Teknis (`/notes`)
+- **Papan Tugas (`/tasks`):** Pengelolaan tugas 3 kolom (`To Do`, `Dalam Proses`, `Selesai`) dengan dukungan *drag-and-drop*, pencarian, serta ringkasan progres.
+- **Catatan Teknis (`/notes`):** Arsip catatan berkategori (`Materi`, `Meeting`, `Keyword`, `Snippet`) lengkap dengan filter kategori, pencarian, dan pratinjau cepat.
+
+### 5. Autentikasi Akses Pribadi (`/login`) & PWA
+Dilindungi oleh gerbang autentikasi berbasis cookie `httpOnly` bertanda tangan HMAC-SHA256 melalui Next.js 16 `proxy.js`, serta dilengkapi Web App Manifest (`manifest.js`) dan ikon aplikasi pada `public/favicon_io/`.
 
 ---
 
-## 🚀 Panduan Instalasi Lokal
+## Tech Stack
 
-1. **Clone repositori ini:**
+- **Framework:** Next.js 16 (App Router, Turbopack, Proxy) & React 19
+- **Styling & Tipografi:** Tailwind CSS v4, `Outfit`, `Plus Jakarta Sans`, `JetBrains Mono`
+- **Database:** Supabase (PostgreSQL)
+- **AI Integration:** Groq API
+- **UI & Ikon:** Lucide React, React Hot Toast
+
+---
+
+## Panduan Instalasi Lokal
+
+1. **Clone repositori:**
    ```bash
    git clone https://github.com/farhanmunada/monev-maggang.git
-   cd monev_maggangV2
+   cd monev_maggang-v2
    ```
 
 2. **Instal dependensi:**
@@ -54,19 +49,25 @@ Aplikasi didesain khusus agar sangat nyaman dibuka melalui *smartphone*. Menduku
    npm install
    ```
 
-3. **Atur Variabel Lingkungan (.env.local):**
-   Buat file `.env.local` di *root directory* dan masukkan konfigurasi berikut:
+3. **Atur variabel lingkungan (`.env.local`):**
    ```env
    NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
    NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
    GROQ_API_KEY=your_groq_api_key
+   AUTH_SECRET=your_optional_session_signing_secret
    ```
 
-4. **Jalankan Server:**
+4. **Jalankan server pengembangan:**
    ```bash
    npm run dev
    ```
-   Akses `http://localhost:3000` di browser Anda.
+   Buka `http://localhost:3000` di browser. Anda akan diarahkan ke `/login` terlebih dahulu sebelum mengakses ruang kerja.
 
 ---
-*Dibuat untuk menyederhanakan administrasi magang. Happy Coding!* 🎯
+
+## Verifikasi Kualitas
+
+```bash
+npm run lint
+npm run build
+```
