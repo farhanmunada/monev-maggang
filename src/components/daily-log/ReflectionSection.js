@@ -1,4 +1,4 @@
-import { BookOpen, Sparkles, AlertCircle } from "lucide-react";
+import { BookOpen, Wand2, AlertCircle, Loader2 } from "lucide-react";
 
 export default function ReflectionSection({
   learning,
@@ -8,29 +8,30 @@ export default function ReflectionSection({
   isGeneratingLearning,
 }) {
   return (
-    <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
-      {/* Learning Reflection Card */}
-      <div className="bg-white/95 border border-indigo-100/90 rounded-3xl p-6 sm:p-7 flex flex-col justify-between shadow-xs hover:shadow-md transition-all">
+    <section className="grid grid-cols-1 gap-5">
+      {/* Learning Reflection Card (White card + Neon Green icon + Black CTA button) */}
+      <div className="bg-white rounded-3xl p-5 sm:p-6 shadow-[0_4px_24px_rgba(9,9,11,0.05)] flex flex-col justify-between">
         <div>
-          <div className="flex items-center justify-between mb-3.5 gap-2 flex-wrap">
-            <div className="flex items-center gap-2.5">
-              <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-violet-50 text-violet-700 border border-violet-200/70 shadow-2xs">
-                Refleksi
+          <div className="flex items-center justify-between mb-3 gap-2 flex-wrap">
+            <label className="flex items-center gap-2.5 text-sm font-semibold text-[#09090b]">
+              <span className="w-8 h-8 rounded-xl bg-[#2BFF75] text-[#09090b] flex items-center justify-center">
+                <BookOpen className="w-4 h-4" strokeWidth={2} />
               </span>
-              <label className="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-slate-900">
-                <BookOpen className="w-4 h-4 text-violet-600" />
-                Pembelajaran Hari Ini
-              </label>
-            </div>
+              <span>Pembelajaran Hari Ini</span>
+            </label>
             <button
               type="button"
               onClick={onGenerateLearning}
               disabled={isGeneratingLearning}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-full bg-violet-50 hover:bg-violet-100/80 text-violet-700 border border-violet-200/80 disabled:opacity-50 transition-all cursor-pointer shadow-2xs"
-              title="Rangkum refleksi dari daftar kegiatan menggunakan AI"
+              className="flex items-center gap-1.5 h-8 px-3 text-xs font-semibold rounded-xl bg-[#09090b] hover:bg-[#18181b] text-white disabled:opacity-50 transition-colors duration-150 cursor-pointer"
+              title="Rangkum pembelajaran dari daftar kegiatan menggunakan AI"
             >
-              <Sparkles className={`w-3.5 h-3.5 text-violet-600 ${isGeneratingLearning ? "animate-spin" : ""}`} />
-              <span>{isGeneratingLearning ? "Menganalisis..." : "Rangkum AI"}</span>
+              {isGeneratingLearning ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#2BFF75]" strokeWidth={1.75} />
+              ) : (
+                <Wand2 className="w-3.5 h-3.5 text-[#2BFF75]" strokeWidth={1.75} />
+              )}
+              <span>{isGeneratingLearning ? "Merangkum" : "Rangkum AI"}</span>
             </button>
           </div>
           <textarea
@@ -38,49 +39,46 @@ export default function ReflectionSection({
             value={learning}
             onChange={onChange}
             rows={5}
-            placeholder="Insight teknis, konsep arsitektur, atau pemahaman baru yang dipelajari hari ini..."
-            className="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-500/25 focus:border-violet-500 resize-none text-xs leading-relaxed"
+            placeholder="Hal baru, konsep teknis, atau pengalaman yang didapat hari ini"
+            className="w-full px-3.5 py-3 rounded-2xl bg-[#eff4ff]/50 text-[#09090b] placeholder:text-[#94a3b8] focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#2BFF75] resize-none text-[13px] leading-relaxed transition-colors duration-150"
           />
         </div>
-        <div className="flex justify-between items-center mt-3.5 pt-3 border-t border-slate-100 text-xs text-slate-500 font-medium">
-          <span>Target min. 80 karakter</span>
+        <div className="flex justify-between items-center mt-3 text-xs text-[#71717a]">
+          <span>Target minimal 80 karakter</span>
           <span
-            className={`px-3 py-1 rounded-full text-xs font-bold border shadow-2xs ${
+            className={`px-2.5 py-0.5 rounded-lg text-xs font-mono tabular-nums font-semibold ${
               learning.length >= 80
-                ? "bg-emerald-50 text-emerald-700 border-emerald-200/80"
-                : "bg-slate-100 text-slate-600 border-slate-200"
+                ? "bg-[#2BFF75] text-[#09090b]"
+                : "bg-[#eff4ff] text-[#0057FF]"
             }`}
           >
-            {learning.length} Karakter
+            {learning.length} karakter
           </span>
         </div>
       </div>
 
-      {/* Obstacles / Blockers Card */}
-      <div className="bg-white/95 border border-amber-100/90 rounded-3xl p-6 sm:p-7 flex flex-col justify-between shadow-xs hover:shadow-md transition-all">
+      {/* Obstacles / Blockers Card (White card + Electric Blue icon accent) */}
+      <div className="bg-white rounded-3xl p-5 sm:p-6 shadow-[0_4px_24px_rgba(9,9,11,0.05)] flex flex-col justify-between">
         <div>
-          <div className="flex items-center justify-between mb-3.5 gap-2">
-            <div className="flex items-center gap-2.5">
-              <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200/70 shadow-2xs">
-                Kendala
+          <div className="flex items-center justify-between mb-3 gap-2">
+            <label className="flex items-center gap-2.5 text-sm font-semibold text-[#09090b]">
+              <span className="w-8 h-8 rounded-xl bg-[#0057FF] text-white flex items-center justify-center">
+                <AlertCircle className="w-4 h-4" strokeWidth={1.75} />
               </span>
-              <label className="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-slate-900">
-                <AlertCircle className="w-4 h-4 text-amber-600" />
-                Hambatan & Solusi
-              </label>
-            </div>
+              <span>Kendala dan Solusi</span>
+            </label>
           </div>
           <textarea
             name="obstacle"
             value={obstacle}
             onChange={onChange}
             rows={5}
-            placeholder="Kendala teknis, bug rumit, atau hambatan koordinasi yang dihadapi (kosongkan jika kegiatan lancar)..."
-            className="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-500 resize-none text-xs leading-relaxed"
+            placeholder="Kendala teknis atau hambatan koordinasi yang dihadapi (kosongkan jika lancar)"
+            className="w-full px-3.5 py-3 rounded-2xl bg-[#eff4ff]/50 text-[#09090b] placeholder:text-[#94a3b8] focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#0057FF]/30 resize-none text-[13px] leading-relaxed transition-colors duration-150"
           />
         </div>
-        <div className="mt-3.5 pt-3 border-t border-slate-100 text-xs text-slate-400">
-          Opsional: kosongkan jika aktivitas berjalan lancar tanpa kendala
+        <div className="mt-3 text-xs text-[#71717a]">
+          Opsional: kosongkan jika pekerjaan berjalan lancar tanpa kendala
         </div>
       </div>
     </section>

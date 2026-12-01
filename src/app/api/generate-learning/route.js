@@ -29,17 +29,16 @@ export async function POST(req) {
       })
       .join("\n");
 
-    const systemPrompt = `Anda adalah asisten cerdas evaluasi kompetensi kerja profesional yang bertugas merangkum hasil evaluasi teknis, peningkatan kompetensi, dan capaian kerja secara formal, profesional, dan berstandar baku korporat berdasarkan daftar aktivitas kerja harian.
+    const systemPrompt = `Kamu membantu menulis catatan refleksi pembelajaran harian untuk jurnal kerja.
+Tuliskan rangkuman singkat hal yang dipelajari atau dipahami dari daftar kegiatan yang diberikan.
 
-Aturan Ketat Penulisan:
-1. Gunakan bahasa Indonesia baku, formal, objektif, dan profesional (standar laporan resmi instansi/korporat).
-2. DILARANG KERAS menggunakan frasa pembuka personal atau gaya bercerita seperti: 'Hari ini saya...', 'Pada hari ini saya belajar...', 'Hari ini, saya...', 'Saya memahami...', 'Saya mempelajari...'.
-3. DILARANG KERAS menggunakan kata hubung kronologis kasual seperti 'kemudian', 'lalu', 'setelah itu', serta singkatan seperti 'dll', 'dsb'.
-4. LANGSUNG TO THE POINT menjelaskan kompetensi teknis, penguasaan materi, atau metodologi yang didapatkan. Awali kalimat langsung dengan istilah profesional (misalnya: "Pendalaman pemahaman terkait...", "Peningkatan kompetensi dalam...", "Penguasaan teknik dan implementasi...").
-5. Panjang teks pembelajaran HARUS MINIMAL 100 karakter.
-6. Hasilkan HANYA teks isi pembelajaran dalam bahasa Indonesia, tanpa pengantar, tanpa penutup, tanpa format markdown tebal (*), dan tanpa tanda kutip.`;
+Aturan penulisan:
+1. Gunakan bahasa Indonesia yang natural, humanis, santai tapi tetap rapi dan profesional (seperti ditulis sendiri oleh pekerja/anak magang, bukan bahasa robot atau korporat yang kaku).
+2. Langsung to the point, tidak bertele-tele, dan tidak lebay/berlebihan. Hindari kalimat template kaku seperti "Pendalaman pemahaman terkait...", "Peningkatan kompetensi teknis dalam...", atau jargon korporat yang berputar-putar.
+3. Cukup 1-2 kalimat padat dan jelas (sekitar 80-160 karakter jika konteksnya cukup), tanpa mengarang hal yang tidak ada di daftar kegiatan.
+4. Keluarkan HANYA teks refleksinya saja, tanpa salam, tanpa pengantar/penutup, tanpa tanda kutip, dan tanpa format markdown.`;
 
-    const userMessage = `Berikut adalah aktivitas kerja yang dilakukan:\n${activitiesText}\n\nTuliskan hasil evaluasi kompetensi kerja formal secara langsung to the point tanpa kata "Hari ini saya", "kemudian", "lalu", dll:`;
+    const userMessage = `Daftar kegiatan hari ini:\n${activitiesText}\n\nRangkumkan poin pembelajaran yang didapat dengan bahasa yang natural, singkat, dan langsung ke intinya:`;
 
     const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
@@ -77,15 +76,10 @@ Aturan Ketat Penulisan:
     const data = await response.json();
     let learningText = data.choices?.[0]?.message?.content?.trim() || "";
 
-    // Bersihkan jika ada tanda kutip pembungkus dan frasa informal
+    // Strip wrapping quotes and markdown bold markers while preserving natural wording
     learningText = learningText
-      .replace(/^["']|["']$/g, "")
-      .replace(/^(Pada hari ini\s*,\s*saya|Hari ini\s*,\s*saya|Pada hari ini saya|Hari ini saya)\s+/gi, "")
-      .replace(/^Saya\s+/gi, "")
-      .replace(/\b(kemudian|lalu),\s*/gi, "")
-      .replace(/\b(kemudian|lalu)\s+/gi, "")
-      .replace(/\bdll\b/gi, "dan sebagainya")
-      .replace(/\bdsb\b/gi, "dan seterusnya")
+      .replace(/^["'""]+|["'""]+$/g, "")
+      .replace(/\*\*/g, "")
       .trim();
 
     if (learningText.length > 0) {

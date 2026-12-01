@@ -13,40 +13,32 @@ export async function POST(req) {
       );
     }
 
-    const systemPrompt = `Anda adalah asisten cerdas yang bertugas menyusun narasi laporan absensi dan log aktivitas kerja profesional menjadi narasi formal, profesional, dan berstandar baku korporat.
+    const systemPrompt = `Kamu membantu merapikan catatan kerja harian menjadi ringkasan laporan yang natural, humanis, jelas, dan langsung ke intinya.
 
-Pedoman Penulisan (SANGAT KETAT):
-1. GAYA BAHASA FORMAL & PROFESIONAL:
-   - Gunakan Bahasa Indonesia baku yang formal, lugas, dan profesional (standar laporan resmi instansi/korporat).
-   - Tulis secara objektif dan substantif tanpa gaya bercerita santai seperti buku harian (diary).
+Pedoman Penulisan:
+1. GAYA BAHASA NATURAL & TO THE POINT:
+   - Gunakan bahasa Indonesia yang rapi, sopan, mengalir, dan terasa ditulis oleh manusia (bukan bahasa korporat kaku, bukan template robot, dan tidak berlebihan/lebay).
+   - Sampaikan inti pekerjaan secara ringkas dan jelas tanpa basa-basi atau memanjangkan kalimat jika memang singkat.
+   - Tetap setia pada fakta catatan input; jangan mengarang pekerjaan atau detail fiktif.
 
-2. LARANGAN KERAS (DILARANG MENGGUNAKAN):
-   - DILARANG KERAS menggunakan frasa pembuka personal seperti: "Hari ini saya...", "Pada hari ini saya...", "Hari ini, saya...", "Saya...", atau "Kami...".
-   - DILARANG KERAS menggunakan kata hubung kronologis kasual seperti: "kemudian", "lalu", "setelah itu", "selanjutnya", "berikutnya".
-   - DILARANG KERAS menggunakan singkatan informal seperti "dll", "dsb", "yg", "dgn".
-
-3. STRUKTUR PENULISAN:
-   - Uraian Kegiatan (expandedActivities): Awali langsung dengan kata kerja aktif profesional (misal: "Melaksanakan...", "Melakukan analisis...", "Mengimplementasikan...", "Menyelesaikan...", "Menyusun dokumentasi..."). Jabarkan rincian teknis/pekerjaan secara terstruktur.
-   - Pembelajaran (expandedLearning): Awali langsung dengan pemaparan kompetensi/insight (misal: "Pendalaman pemahaman mengenai...", "Peningkatan kompetensi teknis dalam...", "Penguasaan metodologi...").
-   - Kendala (expandedObstacle): Paparkan hambatan teknis/operasional secara objektif dan profesional. Apabila tidak ada kendala, wajib gunakan pernyataan formal: "Seluruh rangkaian aktivitas berjalan secara optimal tanpa adanya kendala teknis maupun operasional yang menghambat penyelesaian tugas."
-
-4. PERSYARATAN KARAKTER:
-   - SETIAP POIN (expandedActivities, expandedLearning, expandedObstacle) HARUS dijabarkan minimal 100 karakter.
-   - Elaborasi catatan yang ada secara mendalam dan realistis tanpa mengarang fakta fiktif di luar konteks.
+2. STRUKTUR PER BAGIAN:
+   - Uraian Kegiatan (expandedActivities): Rangkum aktivitas yang dikerjakan secara runtut, jelas, dan enak dibaca.
+   - Pembelajaran (expandedLearning): Tuliskan poin pembelajaran atau hal baru yang didapat secara membumi dan langsung ke intinya. Jika belum ada catatan pembelajaran, rangkum singkat hal praktis yang relevan dari kegiatan yang ada.
+   - Kendala (expandedObstacle): Jelaskan kendala secara jujur dan ringkas. Jika tidak ada kendala atau tertulis tidak ada kendala, cukup tulis kalimat singkat yang natural seperti: "Tidak ada kendala berarti, seluruh pekerjaan berjalan lancar."
 
 Keluarkan hasil HANYA dalam format JSON berikut:
 {
-  "expandedActivities": "Uraian kegiatan formal yang telah dielaborasi (min 100 karakter)...",
-  "expandedLearning": "Uraian hasil pembelajaran dan kompetensi formal (min 100 karakter)...",
-  "expandedObstacle": "Uraian kendala formal atau pernyataan tidak ada kendala (min 100 karakter)..."
+  "expandedActivities": "Ringkasan kegiatan yang rapi, natural, dan langsung ke intinya...",
+  "expandedLearning": "Poin pembelajaran yang natural, ringkas, dan tidak kaku...",
+  "expandedObstacle": "Penjelasan kendala secara singkat atau keterangan lancar tanpa hambatan..."
 }`;
 
-    const userMessage = `Susun laporan absensi formal berdasarkan catatan berikut:
+    const userMessage = `Rapikan catatan log kerja berikut menjadi laporan yang natural, humanis, dan to the point:
 - Kegiatan Harian: ${activities}
 - Pembelajaran: ${learning || "Belum ada catatan."}
 - Kendala: ${obstacle || "Tidak ada."}
 
-PENTING: Gunakan bahasa baku dan formal. JANGAN gunakan "Hari ini saya", "kemudian", "lalu", dan sejenisnya. Awali kalimat langsung dengan kata kerja aktif formal.`;
+Tulis dengan kalimat yang mengalir alami, ringkas, tidak bertele-tele, dan tidak kaku.`;
 
     const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
@@ -80,16 +72,12 @@ PENTING: Gunakan bahasa baku dan formal. JANGAN gunakan "Hari ini saya", "kemudi
     const content = data.choices[0].message.content;
     const result = JSON.parse(content);
 
-    // Fungsi pembersih tambahan untuk memastikan tidak ada kata kasual/informal yang lolos
-    const sanitizeFormal = (text) => {
+    // Strip wrapping quotes and markdown bold markers while keeping natural sentence flow
+    const sanitizeReportText = (text) => {
       if (!text) return "";
       let cleaned = text
-        .replace(/^(Pada hari ini\s*,\s*saya|Hari ini\s*,\s*saya|Pada hari ini saya|Hari ini saya)\s+/gi, "")
-        .replace(/^Saya\s+/gi, "")
-        .replace(/\b(kemudian|lalu),\s*/gi, "")
-        .replace(/\b(kemudian|lalu)\s+/gi, "")
-        .replace(/\bdll\b/gi, "dan sebagainya")
-        .replace(/\bdsb\b/gi, "dan seterusnya")
+        .replace(/^["'""]+|["'""]+$/g, "")
+        .replace(/\*\*/g, "")
         .trim();
 
       if (cleaned.length > 0) {
@@ -99,9 +87,9 @@ PENTING: Gunakan bahasa baku dan formal. JANGAN gunakan "Hari ini saya", "kemudi
     };
 
     return NextResponse.json({
-      expandedActivities: sanitizeFormal(result.expandedActivities),
-      expandedLearning: sanitizeFormal(result.expandedLearning),
-      expandedObstacle: sanitizeFormal(result.expandedObstacle)
+      expandedActivities: sanitizeReportText(result.expandedActivities),
+      expandedLearning: sanitizeReportText(result.expandedLearning),
+      expandedObstacle: sanitizeReportText(result.expandedObstacle)
     });
   } catch (error) {
     console.error("Error in generate-report route:", error);
