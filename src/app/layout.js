@@ -1,57 +1,77 @@
 import "./globals.css";
+import { Outfit, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
 import SpeedLogModal from "@/components/SpeedLogModal";
 import { Toaster } from "react-hot-toast";
 
+const outfit = Outfit({
+  subsets: ["latin"],
+  variable: "--font-outfit",
+  display: "swap",
+});
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-plus-jakarta",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains",
+  display: "swap",
+});
+
 export const metadata = {
-  title: "WorkTrack - Workspace & Jurnal Magang",
-  description: "Platform jurnal kerja harian dan rekap evaluasi magang yang modern, playful, dan intuitif",
+  title: "WorkTrack — Jurnal & Presensi Kerja",
+  description: "Catatan aktivitas kerja harian, presensi kalender, tugas, dan arsip catatan teknis",
+  icons: {
+    icon: [
+      { url: "/favicon_io/favicon.ico" },
+      { url: "/favicon_io/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+      { url: "/favicon_io/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+    ],
+    apple: [{ url: "/favicon_io/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="id" suppressHydrationWarning>
+    <html
+      lang="id"
+      className={`${outfit.variable} ${plusJakarta.variable} ${jetbrainsMono.variable}`}
+      suppressHydrationWarning
+    >
       <body
-        className="bg-[#fafbfc] text-slate-800 font-sans antialiased pb-24 md:pb-16 min-h-screen relative selection:bg-indigo-100 selection:text-indigo-800"
+        className="text-[#09090b] font-sans antialiased pb-24 md:pb-16 min-h-screen relative overflow-x-clip selection:bg-[#2BFF75] selection:text-[#09090b]"
         suppressHydrationWarning
       >
-        {/* Soft Ambient Colorful Background Orbs */}
-        <div className="fixed inset-0 pointer-events-none -z-10 overflow-hidden">
-          <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[720px] h-[480px] bg-gradient-to-tr from-violet-200/35 via-indigo-200/25 to-pink-100/30 blur-3xl rounded-full" />
-          <div className="absolute top-1/3 -right-32 w-[480px] h-[480px] bg-gradient-to-br from-sky-200/25 via-emerald-100/20 to-transparent blur-3xl rounded-full" />
-          <div className="absolute bottom-10 -left-32 w-[520px] h-[520px] bg-gradient-to-tr from-amber-100/30 via-violet-100/20 to-transparent blur-3xl rounded-full" />
-        </div>
-
         <Toaster
           position="top-center"
           toastOptions={{
             duration: 3000,
             style: {
               borderRadius: "14px",
-              background: "#1e293b",
+              background: "#0f172a",
               color: "#ffffff",
               fontSize: "13px",
               fontWeight: 500,
-              padding: "10px 18px",
-              boxShadow: "0 10px 25px -3px rgba(15, 23, 42, 0.18)",
-              border: "1px solid rgba(255, 255, 255, 0.1)",
+              padding: "10px 16px",
+              boxShadow: "0 12px 28px rgba(15, 23, 42, 0.16)",
+              border: "none",
             },
           }}
         />
 
-        {/* Playful Sticky Topbar */}
         <Navbar />
 
-        {/* Main Content Area with Generous Whitespace */}
-        <main className="relative z-10 pt-6 md:pt-8 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+        <main className="relative z-10 pt-6 md:pt-7 px-4 sm:px-6 lg:px-8 w-full max-w-[1440px] mx-auto">
           {children}
         </main>
 
-        {/* Global Floating Speed Log Modal */}
         <SpeedLogModal />
 
-        {/* Bottom Floating Navigation for Mobile */}
         <BottomNav />
       </body>
     </html>
