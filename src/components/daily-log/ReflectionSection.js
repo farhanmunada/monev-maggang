@@ -44,10 +44,10 @@ export default function ReflectionSection({
           />
         </div>
         <div className="flex justify-between items-center mt-3 text-xs text-[#71717a]">
-          <span>Target minimal 80 karakter</span>
+          <span>Target minimal 100 karakter</span>
           <span
             className={`px-2.5 py-0.5 rounded-lg text-xs font-mono tabular-nums font-semibold ${
-              learning.length >= 80
+              learning.length >= 100
                 ? "bg-[#2BFF75] text-[#09090b]"
                 : "bg-[#eff4ff] text-[#0057FF]"
             }`}

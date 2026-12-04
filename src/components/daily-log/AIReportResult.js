@@ -14,10 +14,21 @@ export default function AIReportResult({ aiReport, copiedKey, onCopy }) {
           key={block.key}
           className="bg-white rounded-2xl p-4 space-y-2 shadow-[0_2px_12px_rgba(9,9,11,0.05)]"
         >
-          <div className="flex items-center justify-between">
-            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-semibold ${block.badge}`}>
-              {block.label}
-            </span>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className={`inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-semibold ${block.badge}`}>
+                {block.label}
+              </span>
+              <span
+                className={`px-2 py-0.5 rounded-md text-[11px] font-mono tabular-nums font-semibold ${
+                  (block.text || "").length >= 100
+                    ? "bg-[#2BFF75]/25 text-[#09090b]"
+                    : "bg-red-50 text-red-600"
+                }`}
+              >
+                {(block.text || "").length} karakter
+              </span>
+            </div>
             <button
               type="button"
               onClick={() => onCopy(block.text, block.key)}
